@@ -151,6 +151,7 @@ CSS <- paste0(CSS, ":root{--es-mag:#9b1150;--es-mag-soft:#fbf1f6;--es-ink:#1f293
   ".es-prop{background:#fff;}.es-case{background:#fff;transition:box-shadow .15s,transform .15s;}.es-case:hover{box-shadow:0 6px 18px rgba(91,75,138,.14);transform:translateY(-1px);}",
   ".btn{border-radius:999px;}.form-select,.form-control{border-radius:10px;border-color:#ddd5e4;}",
   ".form-switch .form-check-input:checked{background-color:var(--es-mag);border-color:var(--es-mag);}.form-switch .form-check-label{font-weight:600;color:var(--es-mag);}",
+  ".es-rd .sig{position:relative;}.es-rd .sig .es-i{position:absolute;top:.75rem;right:.75rem;margin:0;}.es-rd .sig:has(.es-i) .big{padding-right:1.6rem;}",
   ".es-ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;padding-top:.4rem;}.es-ctrl .form-check{white-space:nowrap;margin-bottom:0;}.es-ctrl .shiny-input-container{width:auto !important;margin-bottom:0;}",
   ".cx-table th .es-i{margin-left:.25rem;}.es-howto{background:#faf8fc;border:1px solid #efeaf3;}")
 
@@ -285,7 +286,7 @@ rows_html <- function(rows, sys, ctx = "") {
   tags$div(class = paste("es-rd", if (!sys) "one"),
     tags$div(class = "hd", ""), tags$div(class = "hd", "Conventional summary"), if (sys) tags$div(class = "hd sig", "What the systems view adds"),
     lapply(rows, function(r) tagList(tags$div(class = "dm", r$domain, info_i(paste(ctx, sub("^SmO2 .*", "SmO2", r$domain)))), tags$div(class = "avg", tags$div(class = "big", r$avg), tags$div(class = "sub", r$avg_sub)),
-      if (sys) tags$div(class = paste("sig", if (isTRUE(r$flag)) "on" else ""), if (!is.null(r$sig)) tagList(tags$div(class = "big", r$sig), tags$div(class = "sub", r$sig_sub))))))
+      if (sys) tags$div(class = paste("sig", if (isTRUE(r$flag)) "on" else ""), if (!is.null(r$sig)) tagList(info_i(paste(ctx, sub("^SmO2 .*", "SmO2", r$domain), "sys")), tags$div(class = "big", r$sig), tags$div(class = "sub", r$sig_sub))))))
 }
 window_table_html <- function(S) {
   if (is.null(S) || !nrow(S)) return(tags$p("No window of at least 120 s with HR or RR."))
@@ -318,12 +319,12 @@ test_page <- card(fill = FALSE, card_body(
   uiOutput("takeaways"),
   tags$div(id = "sec-timeline", card(fill = FALSE, card_header(textOutput("timeline_title", inline = TRUE)), plotlyOutput("p_signals2", height = "380px"))),
   conditionalPanel("input.systems_t",
-    tags$div(id = "sec-recovery", card(fill = FALSE, card_header("Recovery after cessation"), uiOutput("recovery_ui"))),
+    tags$div(id = "sec-recovery", card(fill = FALSE, card_header("Recovery after cessation", info_i("tests recovery")), uiOutput("recovery_ui"))),
     tags$div(id = "sec-dynamics"),
-    card(fill = FALSE, card_header("Along the test: what power does not explain"), plotlyOutput("p_dynamics", height = "540px"),
+    card(fill = FALSE, card_header("Along the test: what power does not explain", info_i("tests along")), plotlyOutput("p_dynamics", height = "540px"),
       tags$p(class = "es-note", "Residual = observed minus the response predicted from power. Middle: its SD. Bottom: DFA α1 of the residuals over box sizes of 4–16 s in 120 s windows moved in 30 s steps; dotted lines at 0.5, 1.0 and 1.5. When the file has RR intervals, their α1 (4–16 beats) is drawn dashed.")),
     layout_columns(col_widths = c(7, 5),
-      card(fill = FALSE, card_header("What remains after accounting for power?"), uiOutput("cx_table")),
+      card(fill = FALSE, card_header("What remains after accounting for power?", info_i("tests remains")), uiOutput("cx_table")),
       card(fill = FALSE, card_header("Do heart and muscle still vary together?", info_i("tests Coupling")), plotlyOutput("p_dcca", height = "290px"),
         tags$p(class = "es-note", "Grey: recorded signals, which share the response to power. Magenta: residuals.")))),
   card(fill = FALSE, card_header("Internal load of the test (TRIMP)", info_i("tests TRIMP")), uiOutput("test_trimp"))))
@@ -363,9 +364,9 @@ ui <- page_navbar(
         card(fill = FALSE, card_header("The same family, different variations"), plotlyOutput("p_task_fam", height = "380px"),
           howto("Each grey line is one person across the variations of the family, ordered by the median (magenta). Parallel lines mean people respond alike and differ only in level; crossing lines mean the variation that is hardest for one person is not the hardest for another. Changing the variation changes the constraints of the task, and the response can move between the heart and the muscles and between muscles.")),
         conditionalPanel("input.systems_k",
-        card(fill = FALSE, card_header("Is the hardest variation the same for everyone?"), uiOutput("task_w"), plotlyOutput("p_task_rank", height = "360px"),
+        card(fill = FALSE, card_header("Is the hardest variation the same for everyone?", info_i("tasks ranks")), uiOutput("task_w"), plotlyOutput("p_task_rank", height = "360px"),
           howto("Each row is a person and each column a variation; the darkest cell is the variation with the largest value for that person (rank 1). A column that is dark in every row is a shared first choice. Kendall's W summarises the whole table: 1 when everyone ranks all variations in the same order, 0 when the orders are unrelated.")),
-        card(fill = FALSE, card_header("Does the difference between muscle sites emerge early or build during the bout?"),
+        card(fill = FALSE, card_header("Does the difference between muscle sites emerge early or build during the bout?", info_i("tasks course")),
           uiOutput("task_course_txt"), plotlyOutput("p_task_course", height = "360px"),
           howto("Left: desaturation of each muscle (mean of left and right) from the first 5 s, median of the people, with an early window (20\u201329 s) and a late window (the 10 s that end 10 s before the usual end of the bout). Right: the difference between the two muscles in each window, one line per person. Flat lines mean the contrast was set early; sloping lines mean it kept changing. The group medians can stay put while most individuals change. Bouts enter only with valid values at all four sites in at least 80% of the seconds that the first 5 s and each window should contain."))),
         card(fill = FALSE, card_header("Medians by variation"), tableOutput("t_task_fam"))))),
@@ -383,7 +384,7 @@ ui <- page_navbar(
         card(fill = FALSE, card_header("Internal load of the session (TRIMP)"), plotlyOutput("p_load", height = "300px"),
           howto("TRIMP (Banister) adds up the minutes of exercise, each weighted by the fraction of heart-rate reserve used (weighting by the athlete's sex). The curve is the TRIMP accumulated from the end of the baseline; steep stretches are the costly parts of the session. Ticks mark the load pulses used by the systems view.")),
         conditionalPanel("input.systems_s",
-          card(fill = FALSE, card_header("How was the load organised in time?"), uiOutput("org_values"),
+          card(fill = FALSE, card_header("How was the load organised in time?", info_i("sessions organisation")), uiOutput("org_values"),
             layout_columns(col_widths = c(6, 6),
               tags$div(tags$div(class = "es-h", "1 \u00b7 Load pulses"), plotlyOutput("p_org_pulses", height = "230px"),
                 tags$p(class = "es-note", "A load pulse is a rise of at least 15 bpm in heart rate (5 s mean) that falls back by at least 10 bpm: usually one per set or effort. Pulses per 10 min say how intermittent the session was.")),

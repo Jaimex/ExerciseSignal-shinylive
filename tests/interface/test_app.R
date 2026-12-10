@@ -23,7 +23,7 @@ testServer(app, {
   for (fa in sort(unique(store$kT$family))) { T <- store$kT[store$kT$family == fa, ]; v <- sort(unique(T$variation)); p <- sort(unique(T$person))
     session$setInputs(tfam = fa, tvar = v[1], tper = p[1], systems_k = TRUE)
     for (m in task_measures(KT()[KT()$family == fa, ])) { session$setInputs(tmeas = m); render_all(paste("task", fa, m)) }
-    stopifnot(grepl("independent courses", as.character(output$task_rows$html)), grepl("TRIMP", as.character(output$task_rows$html)), grepl("es-i", as.character(output$task_rows$html)))
+    stopifnot(grepl("independent courses", as.character(output$task_rows$html)), grepl("TRIMP", as.character(output$task_rows$html)), grepl("es-i", as.character(output$task_rows$html)), grepl("About Stability", as.character(output$task_rows$html)))
     session$setInputs(tvar = v[length(v)], tper = p[length(p)], systems_k = FALSE, tmeas = "hr_rise"); render_all(paste("task", fa, "last, conventional"))
     stopifnot(!grepl("independent courses", as.character(output$task_rows$html))) }
   # sex for the TRIMP weighting and maximal HR are fixed in the demonstration: sessions from sessions.csv, tests from the warm-up power
