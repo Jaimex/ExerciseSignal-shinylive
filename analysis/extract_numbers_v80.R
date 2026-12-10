@@ -31,6 +31,7 @@ J$sR <- list(n = nrow(R), n_smo2 = nrow(SR), peak_rg = rg(R$peak_power), n_smo2_
   hr_a1_adj_rg = rg(R$hr_adj_a1, 2), n_hr_adj_gt1 = sum(R$hr_adj_a1 > 1), sm_a1_adj_rg = rg(SR$sm_adj_a1, 2), n_sm_adj_gt1 = sum(SR$sm_adj_a1 > 1),
   hr_adj_chg = chg(R$hr_adj_a1 - R$hr_raw_a1), sm_adj_chg = chg(SR$sm_adj_a1 - SR$sm_raw_a1), hr_shift_chg = chg(R$hr_shift_a1 - R$hr_raw_a1, dir = "lower"),
   se_own_chg = chg(th$se_res - th$se_raw_own, dir = "higher"), se_common_chg = chg(th$se_res - th$se_raw_common, dir = "higher"),
+  se_own_med = sub("-", "\u2212", sprintf("%+.2f", median(th$se_res - th$se_raw_own)), fixed = TRUE), se_common_med = sub("-", "\u2212", sprintf("%+.2f", median(th$se_res - th$se_raw_common)), fixed = TRUE),
   sm_se_own_chg = chg(ts$se_res - ts$se_raw_own, dir = "higher"), sm_se_common_chg = chg(ts$se_res - ts$se_raw_common, dir = "higher"),
   fd_chg = chg(th$fd_res - th$fd_raw, dir = "higher"), cp_chg = chg(SR$res32 - SR$raw32, dir = "higher"), n_res_near0 = sum(abs(SR$res32) < 0.2),
   c8_case = k8, c8_peak = f(r8$peak_power, 0), c8_hrpk = f(r8$hr_peak, 0), c8_smfall = f(r8$smo2_wu - r8$smo2_min, 0), c8_hr_r2 = f(100 * r8$hr_r2, 1), c8_sm_r2 = f(100 * r8$sm_r2, 1),

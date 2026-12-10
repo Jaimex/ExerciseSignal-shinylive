@@ -64,6 +64,7 @@
 \alias{ES_EX_LABELS}
 \alias{ES_HR_ZONES}
 \alias{ES_INFO}
+\alias{ES_INFO_SYS}
 \alias{ES_LOAD_LABELS}
 \alias{ES_LOAD_RULES}
 \alias{ES_METRICS}

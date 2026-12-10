@@ -58,6 +58,8 @@
     "hr_shift_chg": "median change +0.01; lower in 6 of 18",
     "se_own_chg": "median change +0.56; higher in 18 of 18",
     "se_common_chg": "median change +0.05; higher in 10 of 18",
+    "se_own_med": "+0.56",
+    "se_common_med": "+0.05",
     "sm_se_own_chg": "median change +0.58; higher in 14 of 14",
     "sm_se_common_chg": "median change +0.06; higher in 13 of 14",
     "fd_chg": "median change +0.13; higher in 18 of 18",
@@ -1025,7 +1027,7 @@
     "D_se": "2.40"
   },
   "tests": {
-    "n_unit": 328,
+    "n_unit": 332,
     "n_unit_fail": 0,
     "app_outputs": 4048,
     "app_errors": 0

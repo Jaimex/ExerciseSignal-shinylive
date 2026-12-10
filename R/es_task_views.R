@@ -27,7 +27,7 @@ task_rows_ui <- function(r, k = NULL, sex = "men") {
   rows <- list(
     list(domain = "Bout", avg = paste0(f(r$dur_s), " s"), avg_sub = sprintf("%s \u00b7 %s \u00b7 %s", r$family, gsub("_", " ", r$variation), r$person), sig = NULL),
     list(domain = "Heart rate", avg = paste0(f(r$hr_start), " \u2192 ", f(r$hr_peak), " bpm"), avg_sub = sprintf("start (first 5 s) \u2192 peak (highest 5 s mean); rise %s bpm; half of the rise reached at %s s", f(r$hr_rise), f(r$hr_t50)),
-         sig = if (is.finite(r$hr_end_change)) sprintf("Stability: %+.0f bpm in the last 30 s", r$hr_end_change) else "Stability: n/a",
+         sig = if (is.finite(r$hr_end_change)) sub("-", "\u2212", sprintf("Stability: %+.0f bpm in the last 30 s", r$hr_end_change), fixed = TRUE) else "Stability: n/a",
          sig_sub = paste0(comment_end(r$hr_end_change), ". A heart rate still rising at the end means the cardiovascular response had not settled: a longer bout of the same variation would cost more than this one suggests.")))
   if (!is.null(k) && is.finite(k$trimp)) rows[[length(rows) + 1]] <- list(domain = "Internal load",
     avg = paste0(f(k$trimp, 1), " TRIMP"),
@@ -41,13 +41,13 @@ task_rows_ui <- function(r, k = NULL, sex = "men") {
                                                          paste(s$site[j], collapse = " and "), paste(f(s$max_jump[j]), collapse = " and "), if (length(j) > 1) "these sites" else "this site")) }),
          sig = sprintf("Distribution: spread %s", f(r$spread, 2)), sig_sub = paste0(comment_spread_local(r$spread), ". Normalised entropy of the four peak desaturations: 1 = every site reached the same peak, lower = the local demand concentrated on one or two sites.")),
     list(domain = "Left and right", avg = if (any(ok)) paste(sprintf("%s %s \u2192 %s%%", s$site[ok], f(s$start[ok]), f(s$min[ok])), collapse = " \u00b7 ") else "not recorded", avg_sub = "SmO2 at the start \u2192 lowest 5 s mean",
-         sig = paste0("Distribution: asymmetry ", paste(sprintf("%s %s", names(r$asym), ifelse(is.finite(r$asym), sprintf("%+.2f", r$asym), "n/a")), collapse = " \u00b7 ")),
+         sig = paste0("Distribution: asymmetry ", paste(sprintf("%s %s", names(r$asym), ifelse(is.finite(r$asym), sub("-", "\u2212", sprintf("%+.2f", r$asym), fixed = TRUE), "n/a")), collapse = " \u00b7 ")),
          sig_sub = paste0(paste(sprintf("%s: %s", names(r$asym), vapply(r$asym, comment_asym, "")), collapse = "; "), ". (right \u2212 left) / mean of the pair, computed when the pair desaturated by at least 10 percentage points.")),
     list(domain = "Timing and coordination", avg = nth,
          avg_sub = "seconds each signal took to reach half of its own response: the rise of HR and the desaturation of each site that desaturated by at least 5 percentage points",
-         sig = sprintf("Timing: spread %s s \u00b7 Coordination: %s independent courses of %d site%s", f(r$timing_spread), f(r$coord_pr, 1), r$n_part %||% 0L, if (isTRUE((r$n_part %||% 0L) == 1)) "" else "s"),
+         sig = sprintf("Timing: spread %s s \u00b7 Coordination: participation ratio %s (%d site%s)", f(r$timing_spread), f(r$coord_pr, 1), r$n_part %||% 0L, if (isTRUE((r$n_part %||% 0L) == 1)) "" else "s"),
          sig_sub = paste0(cap1(comment_timing(r$timing_spread)), "; ", comment_coord(r$coord_pr, r$n_part %||% 0L),
-                          ". Timing: the range of the half-response times (diamonds in the plot when this view is on). Coordination: participation ratio of the correlations between the sites' time courses, from 1 (one shared course) to the number of sites (each its own course)."))))
+                          ". Timing: the range of the half-response times (diamonds in the plot when this view is on). Coordination: participation ratio of the correlations between the sites' time courses, from 1 (one dominant temporal pattern, to which sites can contribute in opposite directions) to the number of sites (each varies independently)."))))
   rows
 }
 plot_task_family <- function(T, value, ylab) {

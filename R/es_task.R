@@ -44,9 +44,10 @@ task_grid <- function(d) {
 #   distribution  how the peak desaturations are shared over the sites (normalised Shannon entropy, 1 = every site reaches
 #                 a similar peak desaturation, whenever each peak occurred) and the left-right asymmetry of each muscle
 #                 pair (only when the pair desaturates by at least 10 percentage points on average);
-#   coordination  how many independent time courses the sites that desaturated at least 5 percentage points follow:
-#                 participation ratio of the eigenvalues of their correlation matrix, (sum l)^2 / sum l^2, from 1 (one shared
-#                 course) to the number of sites (each site its own course);
+#   coordination  how many temporal patterns describe the variation across the sites that desaturated at least 5
+#                 percentage points: participation ratio of the eigenvalues of their correlation matrix, (sum l)^2 / sum l^2,
+#                 from 1 (one dominant pattern, to which sites can contribute in opposite directions) to the number of sites
+#                 (each varies independently);
 #   timing        the time each signal takes to reach half of its own response (HR rise, desaturation of each site) and the
 #                 spread of those times across heart and muscles;
 #   stability     the change of HR over the last 30 s (bouts of at least 30 s): whether HR was still rising at the end.
@@ -103,7 +104,7 @@ task_concordance <- function(T, value) {
 comment_spread_local <- function(s) if (!is.finite(s)) "not available (a site is missing)" else if (s >= 0.9) "similar peak desaturation across sites" else if (s >= 0.75) "larger peak desaturation at some sites" else "peak desaturation concentrated at one or two sites"
 comment_asym <- function(a) if (!is.finite(a)) "not computed (small or missing desaturation)" else if (abs(a) < 0.2) "similar on both sides" else if (a > 0) "larger on the right" else "larger on the left"
 comment_end <- function(x, unit = "bpm") if (!is.finite(x)) "not computed (bout shorter than 30 s)" else if (abs(x) < 3) "little change in the last 30 s" else if (x > 0) sprintf("still rising at the end (%+.0f %s in the last 30 s)", x, unit) else sprintf("still falling at the end (%+.0f %s in the last 30 s)", x, unit)
-comment_coord <- function(pr, k) if (!is.finite(pr)) "not computed (fewer than two sites desaturated by 5 percentage points)" else if (pr <= 1.5) sprintf("the %d sites that took part followed one shared time course", k) else if (pr <= 2.5) "the sites followed two partly independent time courses" else "the sites followed largely independent time courses"
+comment_coord <- function(pr, k) if (!is.finite(pr)) "not computed (fewer than two sites desaturated by 5 percentage points)" else if (pr <= 1.5) sprintf("one dominant temporal pattern accounted for most of the variation across the %d sites", k) else if (pr <= 2.5) "about two temporal patterns were needed to describe the variation across sites" else "the sites varied largely independently of each other"
 comment_timing <- function(sp) if (!is.finite(sp)) "not computed (fewer than two signals responded)" else if (sp < 10) "heart and muscles reached half their response almost together" else if (sp <= 30) "the responses were staggered in time" else "the responses were widely staggered in time"
 comment_w <- function(w) if (!is.finite(w)) "too few people with every variation" else if (w >= 0.7) "most people rank the variations in the same order" else if (w >= 0.4) "partial agreement between people" else "people rank the variations differently"
 rbind_fill <- function(L) { nm <- unique(unlist(lapply(L, names)))

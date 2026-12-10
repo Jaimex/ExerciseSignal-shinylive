@@ -23,7 +23,7 @@ No scatter mode specifed:
   Setting the mode to markers
   Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
 There were 12 warnings (use warnings() to see them)
-ExerciseSignal headless test: 4048 outputs (44 ids x 92 states), errors = 0, waiting for input = 654, 67 s
+ExerciseSignal headless test: 4048 outputs (44 ids x 92 states), errors = 0, waiting for input = 654, 51 s
 
   cmp_test_body        cx_table          lock_s          lock_t       ord_table 
               2               1              19               1              24 

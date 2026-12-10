@@ -14,7 +14,7 @@ The **systems view** answers *how*. It treats the person as a set of parts (hear
 |---|---|---|
 | Distributed | Was the response shared across muscle sites and sides, or concentrated? | Tasks |
 | Timed | Did heart and muscles respond together, or one after another? | Tasks |
-| Coordinated | Did the parts move as one unit or follow their own courses? | Tests, Tasks |
+| Coordinated | Did one dominant pattern describe how the parts varied, or did they vary independently? | Tests, Tasks |
 | Changing | Was there a steady state? What does the load leave unexplained? | Tests, Tasks, Sessions |
 | Organised | Was the effort delivered regularly, at random or in clusters; spread over the session or concentrated? | Sessions |
 | Individual | Is the hardest option the same for everyone? | Tasks |
@@ -46,7 +46,7 @@ Which readings can be used depends on the length of the record. Sample entropy a
 | Distribution: spread of peak desaturation (0–1) | How the peak desaturations are shared over the four sites | 1 = every site reached the same peak; lower = concentrated on one or two sites |
 | Distribution: asymmetry of a muscle pair | (right − left) / mean of the pair | Within ±0.20 similar; positive larger on the right, negative on the left. Computed when the pair desaturated by at least 10 percentage points |
 | Timing: spread of half-response times (s) | Range of the times at which HR and each site reached half of their own response | Under 10 s, heart and muscles responded almost together; over 30 s, widely staggered. Diamonds in the bout plot |
-| Coordination: independent courses of the sites (1–4) | Participation ratio of the correlations between the time courses of the sites that desaturated at least 5 percentage points | 1 = the sites followed one shared course; higher = they followed partly independent courses |
+| Coordination: participation ratio of the sites (1–4) | Participation ratio of the correlations between the time courses of the sites that desaturated at least 5 percentage points | Near 1 = one dominant temporal pattern accounts for most of the variation across sites (sites can contribute to it in opposite directions); higher = more patterns are needed, up to the number of sites when each varies independently |
 | Stability: HR change in the last 30 s | Whether HR had settled | Over +3 bpm, still rising: a longer bout of the same variation would cost more |
 | First choice and Kendall's W (0–1) | Whether people agree on which variation produces the largest value | People can agree on the first choice and disagree on the rest. W = 1 when everyone ranks all variations alike |
 | Early and late difference between muscles | Whether the contrast between two muscles is set early (20–29 s) or keeps changing | Group medians can stay put while most individuals change |

@@ -40,12 +40,12 @@ test_that("the early and late difference between muscles follows a simulated bui
   k2 <- task_site_course(H); expect_equal(k2$late, c(100, 109)); expect_equal(k2$n_valid, 3); expect_false(k2$per$valid[2])
 })
 test_that("systems view of a bout: coordination, timing, sensor check and TRIMP from each person's own bouts", {
-  # four sites on the same course: one shared course (participation ratio 1)
+  # four sites on the same course: one dominant temporal pattern (participation ratio 1)
   r <- task_readings(task_grid(task_read(mk_task(tempdir()))))
   expect_equal(r$coord_pr, 1, tolerance = 0.01); expect_equal(r$n_part, 4L)
   # half-response times: the sites reach half of a linear 30 s fall at 15-17 s (5 s smoothing); HR reaches half of its rise near 15 s
   expect_true(all(abs(r$t_half[-1] - 15) <= 3)); expect_equal(r$timing_spread, diff(range(r$t_half)))
-  # two pairs with opposite courses after 30 s: two independent courses
+  # two pairs that stop varying together after 30 s: more than one temporal pattern
   g <- task_grid(task_read(mk_task(tempdir(), name = "Jump_P97_Test.csv"))); tt <- g$t
   g[["Left Gastro"]] <- g[["Right Gastro"]] <- 70 - 30 * pmax(0, (tt - 45) / 45) + sin(tt / 3)
   r2 <- task_readings(g); expect_gt(r2$coord_pr, 1.5); expect_gt(r2$timing_spread, 15)
@@ -71,4 +71,9 @@ test_that("the TRIMP weighting follows the recorded sex of sessions and the warm
   mk <- function(w) data.frame(time_s = 0:599, power_w = c(rep(0, 180), rep(w, 180), seq(w, w + 200, length.out = 240)), phase = c(rep("rest", 180), rep("warm-up", 180), rep("ramp", 240)))
   expect_equal(test_sex(mk(50)), "women"); expect_equal(test_sex(mk(75)), "men")
   d <- mk(50); d$phase <- NULL; expect_equal(test_sex(d), "women")
+})
+
+test_that("the coordination comment describes dominant temporal patterns, not shared courses", {
+  expect_match(comment_coord(1.2, 4), "one dominant temporal pattern"); expect_match(comment_coord(2, 4), "about two temporal patterns")
+  expect_match(comment_coord(3, 4), "largely independently"); expect_match(comment_coord(NA, 0), "not computed")
 })
