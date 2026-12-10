@@ -39,3 +39,28 @@ test_that("the early and late difference between muscles follows a simulated bui
   H <- lapply(1:4, mk2); a2 <- attributes(H[[2]]); H[[2]] <- H[[2]][H[[2]]$t <= 104, ]; for (nm in setdiff(names(a2), c("names", "row.names", "class"))) attr(H[[2]], nm) <- a2[[nm]]
   k2 <- task_site_course(H); expect_equal(k2$late, c(100, 109)); expect_equal(k2$n_valid, 3); expect_false(k2$per$valid[2])
 })
+test_that("systems view of a bout: coordination, timing, sensor check and TRIMP from each person's own bouts", {
+  # four sites on the same course: one shared course (participation ratio 1)
+  r <- task_readings(task_grid(task_read(mk_task(tempdir()))))
+  expect_equal(r$coord_pr, 1, tolerance = 0.01); expect_equal(r$n_part, 4L)
+  # half-response times: the sites reach half of a linear 30 s fall at 15-17 s (5 s smoothing); HR reaches half of its rise near 15 s
+  expect_true(all(abs(r$t_half[-1] - 15) <= 3)); expect_equal(r$timing_spread, diff(range(r$t_half)))
+  # two pairs with opposite courses after 30 s: two independent courses
+  g <- task_grid(task_read(mk_task(tempdir(), name = "Jump_P97_Test.csv"))); tt <- g$t
+  g[["Left Gastro"]] <- g[["Right Gastro"]] <- 70 - 30 * pmax(0, (tt - 45) / 45) + sin(tt / 3)
+  r2 <- task_readings(g); expect_gt(r2$coord_pr, 1.5); expect_gt(r2$timing_spread, 15)
+  # a site that loses contact for two seconds is flagged
+  g3 <- task_grid(task_read(mk_task(tempdir(), name = "Jump_P96_Test.csv"))); g3[["Left Vastus"]][50:51] <- 100
+  expect_gte(task_readings(g3)$site$max_jump[1], ES_TASK_RULES$jump_pp); expect_lt(r$site$max_jump[1], ES_TASK_RULES$jump_pp)
+  # TRIMP: HR reserve from the lowest start to the highest peak of the person's bouts
+  G <- list(task_grid(task_read(mk_task(tempdir()))), g); T <- task_table(lapply(G, task_readings)); T$person <- "PX"
+  k <- task_trimp(G, T); expect_equal(k$hrr_rest, rep(min(T$hr_start), 2)); expect_equal(k$hrr_max, rep(max(T$hr_peak), 2))
+  expect_true(all(k$trimp > 0)); expect_gt(task_trimp(G, T, "women")$trimp[1], 0)
+  expect_true(all(c("trimp", "coord_pr", "timing_spread", "hr_end_change") %in% task_measures(cbind(T, k))))
+  expect_false(any(c("coord_pr", "timing_spread") %in% task_measures(cbind(T, k), systems = FALSE)))
+})
+test_that("organisation of the load: evenness 1 for a constant HR, burstiness -1 for regular pulses", {
+  t <- 0:1799; hr <- 120 + 40 * ((t %% 180) < 60)
+  L <- load_organisation(hr, t, 60, 190); expect_lt(L$burstiness, -0.9); expect_gt(L$spread, 0.95)
+  L2 <- load_organisation(rep(140, 1800), t, 60, 190); expect_equal(L2$evenness, 1, tolerance = 1e-6)
+})

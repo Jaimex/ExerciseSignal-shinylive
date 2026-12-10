@@ -7,7 +7,7 @@
 #
 # The bundle holds the interface (inst/app), the functions (R/, sourced by app.R because there is no installed package
 # in the browser), the project database and the cached analyses, in the same relative layout as the source folder.
-# The packages the interface uses (shiny, bslib, plotly, DT and, where available, writexl) are fetched from the webR
+# The packages the interface uses (shiny, bslib, plotly, DT) are fetched from the webR
 # repository by shinylive::export(). Run from the root of the source folder; GitHub Actions runs it on every push
 # (.github/workflows/shinylive.yaml).
 args <- commandArgs(trailingOnly = TRUE)

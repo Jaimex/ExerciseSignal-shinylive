@@ -2,33 +2,32 @@
 
 Release 1.0.0, the version described in the accompanying manuscript. ExerciseSignal is an R package that contains a Shiny platform, its computational functions and a de-identified project database. Later versions will be released with a change log (CHANGES.md), and each release will be archived with a DOI.
 
-Para apresentar à equipa, abrir COMEÇAR_AQUI.html. Open START_HERE.html in a browser to teach the worked cases offline, without R.
+A systems approach to load, response and recovery in exercise tests, exercise tasks and exercise sessions: every record is read with a conventional summary first, and a switch on each page adds a systems view of how the response was organised. Release 1.0.0 is an educational demonstration with the project database.
 
-A systems approach to load, response and recovery in exercise tests, exercise tasks and exercise sessions: conventional readings first, then a systems layer (sample entropy at a stated tolerance, DFA α1, coupling, organisation of the load). R/Shiny.
+- **Tutorial** (opening page): what the conventional summary and the systems view each answer, six properties of the systems view (distributed, timed, coordinated, changing, organised, individual), six worked cases that open the right page with the right selection, the order demonstration (the same 181 values in five orders) and the guide to the indicators.
+- **Tests**: incremental cycling tests recorded with power. Conventional summary and TRIMP of the test; the systems view reads what power does not explain (residual SD, sample entropy and continuation = exp(−SampEn) at a stated tolerance, DFA α1) and HR–SmO2 coupling before and after the load.
+- **Tasks**: bouts of 60–120 s of six exercise families (jumps, lunges, push-ups, running, squats, throws), six variations each. Conventional readings: HR rise, TRIMP of the bout and the desaturation of each muscle site. The systems view, built for short series, reads distribution (spread of peak desaturation, left–right asymmetry), timing (spread of the half-response times of heart and sites), coordination (independent time courses of the sites, participation ratio), stability (HR change in the last 30 s), agreement between people on the hardest variation (first choice, Kendall's W) and when the difference between muscles appears. Sites whose SmO2 jumps by 20 percentage points or more in one second are flagged.
+- **Sessions**: exercise sessions. Conventional summary by phase (HR, HR drop, RMSSD, SmO2, THb), TRIMP (weighting for men or women) and the cardiac cost of each set. The systems view shows how the load was organised in time (load pulses per 10 min, burstiness of the gaps between pulses, spread of the pulses over five parts, evenness of the TRIMP), the cost index of repeated sets with the cross-sample entropy of their responses, and fixed 300 s windows (detrended SD, sample entropy at one tolerance and relative to the window, DFA α1).
 
-- **Tests**: incremental tests recorded with power. Conventional summary; complexity layer on what power does not explain (residual SD, sample entropy and continuation = exp(−SampEn) at a stated tolerance, DFA α1, HR–SmO2 coupling before and after the load). TRIMP of the test.
-- **Tasks**: short bouts of six exercise families (jumps, lunges, push-ups, running, squats, throws), six variations each. Conventional readings: HR rise and the desaturation of each muscle site. A switch adds the spread of peak desaturation over the sites, left–right asymmetry, HR change in the last 30 s, agreement between people on the hardest variation (Kendall's W) and when the difference between muscles appears.
-- **Sessions**: exercise sessions. Conventional summary by phase (HR, HR drop, RMSSD, SmO2, THb). Internal load as Banister's training impulse (TRIMP, weighting for men or women), paired with how the load was delivered in time: load pulses per 10 min, burstiness of the intervals between pulses, spread of pulses over the session and evenness of TRIMP. Each repeated set read as a perturbation: cardiac cost, return level, cost index against the first repetition of the same exercise and the point from which the same work cost more; repeatability of the stimulus by cross-sample entropy. Systems layer in fixed 300 s windows (detrended SD, sample entropy at one tolerance and relative to the window, DFA α1).
-
-Under **Data**, choose Tests, Tasks or Sessions, then the project database or a CSV file. Rows of the summary appear only for recorded signals; complexity readings only where they can be computed, each with a descriptive comment.
+Each page opens with a short explanation of both views, and each plot carries a note on how to read it.
 
 ## Install and run
 
 From the source folder (or the archived release), in R 4.1 or later:
 
 ```r
-install.packages(c("shiny", "bslib", "plotly", "DT", "writexl", "remotes"))
+install.packages(c("shiny", "bslib", "plotly", "DT", "remotes"))
 remotes::install_local("ExerciseSignal_1.0.0.tar.gz")   # or remotes::install_local("path/to/source/folder")
 ExerciseSignal::run_app()
 ```
 
 After the repository is public, `remotes::install_github("<owner>/ExerciseSignal")` will install the same package. Without installing, run `shiny::runApp(".")` from the source folder (needs the `pkgload` package); the root `app.R` is also what a Shiny server or Posit Connect deployment uses. Run in a UTF-8 locale (e.g. `LC_ALL=C.UTF-8`).
 
-The project database (18 HEALTH-UNORTE II incremental tests, 461 task bouts of 34 people and three exercise sessions, de-identified) is installed with the package (`inst/extdata/project/` in the source folder; see its README.md) and is distributed openly with the platform. `run_app(data_dir = ...)` points the platform to another folder with the same structure. The app also accepts CSV uploads and offers templates. Cached analyses ship with the package; if they need to be recomputed, new caches are written to the user's cache folder (`tools::R_user_dir("ExerciseSignal", "cache")`). See GUIDE.md (also in the app, on the Tutorial page) and METHODS.md.
+Release 1.0.0 is a demonstration: the platform reads only the project database installed with the package (18 HEALTH-UNORTE II incremental tests, 461 task bouts of 34 people and three exercise sessions, de-identified; `inst/extdata/project/` in the source folder, see its README.md), which is distributed openly with the platform. Uploads of other records are not part of this release. Cached analyses ship with the package; if they need to be recomputed, new caches are written to the user's cache folder (`tools::R_user_dir("ExerciseSignal", "cache")`). The Tutorial page explains the platform with worked cases and holds the guide to the indicators (GUIDE.md); METHODS.md gives the formulas.
 
 ## Run in the browser (no R installation)
 
-The same interface can run entirely in the visitor's browser with Shinylive, which executes R compiled to WebAssembly (webR); nothing is installed and no server computes anything. `Rscript tools/build_shinylive.R` assembles the interface, the functions, the project database and the cached analyses into `shinylive_app/` and exports a static site to `_site/` (needs the `shinylive` package). On GitHub, `.github/workflows/shinylive.yaml` rebuilds the site at every push to `main` and publishes it on GitHub Pages; enable it once under Settings > Pages > Source: GitHub Actions. The first visit downloads webR, the packages and about 15 MB of data and cached analyses, so it starts more slowly than the installed package, and the analyses run more slowly than in native R. Where the webR repository lacks `writexl`, the test export falls back to a CSV of the conventional summary.
+The same interface can run entirely in the visitor's browser with Shinylive, which executes R compiled to WebAssembly (webR); nothing is installed and no server computes anything. `Rscript tools/build_shinylive.R` assembles the interface, the functions, the project database and the cached analyses into `shinylive_app/` and exports a static site to `_site/` (needs the `shinylive` package). On GitHub, `.github/workflows/shinylive.yaml` rebuilds the site at every push to `main` and publishes it on GitHub Pages; enable it once under Settings > Pages > Source: GitHub Actions. The first visit downloads webR, the packages and about 15 MB of data and cached analyses, so it starts more slowly than the installed package, and the analyses run more slowly than in native R.
 
 ## Source folder
 
@@ -50,7 +49,7 @@ The same interface can run entirely in the visitor's browser with Shinylive, whi
 
 ## Tests
 
-`R CMD check` runs the unit tests of the built package. From the source folder: `Rscript -e 'testthat::test_local()'` (unit tests), `Rscript tests/interface/test_app.R` (headless interface test) and `Rscript tests/interface/test_export.R` (XLSX export).
+`R CMD check` runs the unit tests of the built package. From the source folder: `Rscript -e 'testthat::test_local()'` (unit tests), and `Rscript tests/interface/test_app.R` (headless interface test of every output, every worked case and both views).
 
 ## Funding
 

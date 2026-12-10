@@ -13,8 +13,6 @@
 ^GUIDE\.md$
 ^METHODS\.md$
 ^CHANGES\.md$
-^START_HERE\.html$
-^COMEÇAR_AQUI\.html$
 ^app\.R$
 ^.*\.Rproj$
 ^\.Rproj\.user$

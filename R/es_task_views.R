@@ -1,24 +1,51 @@
-# ExerciseSignal 1.0.0 - plots and summary rows for tasks (sourced with local = TRUE after COL is defined)
+# ExerciseSignal 1.0.0 - plots and summary rows for tasks
+cap1 <- function(x) paste0(toupper(substr(x, 1, 1)), substring(x, 2))
 SITE_COLS <- c("#2f5d8a", "#60a5fa", "#b45309", "#f59e0b")
-plot_task_bout <- function(g) {
+# Bout plot. With half = TRUE, a diamond marks the second at which each signal reached half of its own response (systems
+# view: timing).
+plot_task_bout <- function(g, r = NULL, half = FALSE) {
   m <- attr(g, "muscles"); p1 <- plot_ly(x = g$t, y = g$hr, type = "scatter", mode = "lines", line = list(color = COL$hr, width = 1.4), name = "HR (bpm)")
   p2 <- plot_ly(); for (k in seq_along(m)) if (task_valid(g[[m[k]]])) p2 <- add_lines(p2, x = g$t, y = g[[m[k]]], name = paste("SmO2", m[k]), line = list(color = SITE_COLS[(k - 1) %% 4 + 1], width = 1.2))
+  if (half && !is.null(r) && length(r$t_half)) {
+    h5 <- roll_mean(g$hr, 5)
+    if ("HR" %in% names(r$t_half)) { x <- r$t_half[["HR"]]; p1 <- add_trace(p1, x = x, y = h5[x + 1], type = "scatter", mode = "markers", inherit = FALSE, marker = list(symbol = "diamond", size = 11, color = COL$ink),
+                                                                              name = "Half of the response", hovertemplate = "HR: half of its rise at %{x} s<extra></extra>") }
+    for (k in seq_along(m)) if (m[k] %in% names(r$t_half)) { x <- r$t_half[[m[k]]]; v5 <- roll_mean(g[[m[k]]], 5)
+      p2 <- add_trace(p2, x = x, y = v5[x + 1], type = "scatter", mode = "markers", marker = list(symbol = "diamond", size = 11, color = SITE_COLS[(k - 1) %% 4 + 1], line = list(color = COL$ink, width = 1)),
+                      name = paste("Half desaturation,", m[k]), showlegend = FALSE, hovertemplate = paste0(m[k], ": half of its desaturation at %{x} s<extra></extra>")) } }
   subplot(p1, p2, nrows = 2, shareX = TRUE, titleY = TRUE) |>
-    layout(yaxis = list(title = "HR (bpm)"), yaxis2 = list(title = "SmO2 (%)"), xaxis = list(title = "Time from the start of the bout (s)"), hovermode = "x unified",
+    layout(yaxis = list(title = "HR (bpm)"), yaxis2 = list(title = "SmO2 (%)"), xaxis = list(title = "Time from the start of the bout (s)"), hovermode = "closest",
            legend = list(orientation = "h", y = -0.2), margin = list(l = 60, r = 20, t = 10, b = 40)) |> config(displaylogo = FALSE)
 }
-task_rows_ui <- function(r) {
+# Summary rows of one bout: conventional column (what happened) and systems column (how the response was organised).
+# k: TRIMP of the bout and the HR reserve used (task_trimp); sex: weighting used.
+task_rows_ui <- function(r, k = NULL, sex = "men") {
   f <- function(x, d = 0) ifelse(is.finite(x), formatC(x, format = "f", digits = d), "n/a"); s <- r$site; ok <- is.finite(s$desat)
+  th <- r$t_half; nth <- if (length(th)) paste(sprintf("%s %s s", names(th), f(th)), collapse = " \u00b7 ") else "not available"
   rows <- list(
     list(domain = "Bout", avg = paste0(f(r$dur_s), " s"), avg_sub = sprintf("%s \u00b7 %s \u00b7 %s", r$family, gsub("_", " ", r$variation), r$person), sig = NULL),
-    list(domain = "Heart rate", avg = paste0(f(r$hr_start), " \u2192 ", f(r$hr_peak), " bpm"), avg_sub = sprintf("start (first 5 s) \u2192 peak (5 s mean); rise %s bpm; half of the rise reached at %s s", f(r$hr_rise), f(r$hr_t50)),
-         sig = if (is.finite(r$hr_end_change)) sprintf("%+.0f bpm in the last 30 s", r$hr_end_change) else "n/a", sig_sub = paste0(comment_end(r$hr_end_change), ". Shown for bouts of at least 30 s.")),
-    list(domain = "Muscle oxygenation", avg = if (any(ok)) paste(sprintf("%s %s", sub("^(Left|Right) ", "\\1 ", s$site[ok]), f(s$desat[ok])), collapse = " \u00b7 ") else "not recorded",
-         avg_sub = "desaturation from the start of the bout to the lowest 5 s mean (percentage points)",
-         sig = sprintf("Spread of peak desaturation %s", f(r$spread, 2)), sig_sub = paste0(comment_spread_local(r$spread), ". 1 = every site reached the same peak desaturation, whenever it occurred; lower = one or two sites desaturated much more. The time course is in Compare variations.")),
-    list(domain = "Left and right", avg = if (any(ok)) paste(sprintf("%s %s \u2192 %s%%", s$site[ok], f(s$start[ok]), f(s$min[ok])), collapse = " \u00b7 ") else "not recorded", avg_sub = "start \u2192 minimum",
-         sig = paste(sprintf("%s %s", names(r$asym), ifelse(is.finite(r$asym), sprintf("%+.2f", r$asym), "n/a")), collapse = " \u00b7 "),
-         sig_sub = paste(sprintf("%s: %s", names(r$asym), vapply(r$asym, comment_asym, "")), collapse = "; ")))
+    list(domain = "Heart rate", avg = paste0(f(r$hr_start), " \u2192 ", f(r$hr_peak), " bpm"), avg_sub = sprintf("start (first 5 s) \u2192 peak (highest 5 s mean); rise %s bpm; half of the rise reached at %s s", f(r$hr_rise), f(r$hr_t50)),
+         sig = if (is.finite(r$hr_end_change)) sprintf("Stability: %+.0f bpm in the last 30 s", r$hr_end_change) else "Stability: n/a",
+         sig_sub = paste0(comment_end(r$hr_end_change), ". A heart rate still rising at the end means the cardiovascular response had not settled: a longer bout of the same variation would cost more than this one suggests.")))
+  if (!is.null(k) && is.finite(k$trimp)) rows[[length(rows) + 1]] <- list(domain = "Internal load",
+    avg = paste0(f(k$trimp, 1), " TRIMP"),
+    avg_sub = sprintf("Banister TRIMP, weighting for %s. HR reserve of this person taken from the tasks: %s bpm (lowest start of any bout) to %s bpm (highest peak of any bout); this bout peaked at %s%% of it. Compare variations within a person, not with tests or sessions.",
+                      sex, f(k$hrr_rest), f(k$hrr_max), f(k$hrr_peak_pct)), sig = NULL)
+  rows <- c(rows, list(
+    list(domain = "Muscle oxygenation", avg = if (any(ok)) paste(sprintf("%s %s", s$site[ok], f(s$desat[ok])), collapse = " \u00b7 ") else "not recorded",
+         avg_sub = tagList("desaturation of each site from the start of the bout to its lowest 5 s mean (percentage points)",
+           { j <- which(is.finite(s$max_jump %||% rep(NA_real_, nrow(s))) & s$max_jump >= ES_TASK_RULES$jump_pp)
+             if (length(j)) tags$div(class = "es-flag", sprintf("Check the sensor: %s changed by up to %s percentage points in one second, faster than muscle oxygenation can change (movement or loss of contact). Readings of %s are shown but should not be interpreted.",
+                                                         paste(s$site[j], collapse = " and "), paste(f(s$max_jump[j]), collapse = " and "), if (length(j) > 1) "these sites" else "this site")) }),
+         sig = sprintf("Distribution: spread %s", f(r$spread, 2)), sig_sub = paste0(comment_spread_local(r$spread), ". Normalised entropy of the four peak desaturations: 1 = every site reached the same peak, lower = the local demand concentrated on one or two sites.")),
+    list(domain = "Left and right", avg = if (any(ok)) paste(sprintf("%s %s \u2192 %s%%", s$site[ok], f(s$start[ok]), f(s$min[ok])), collapse = " \u00b7 ") else "not recorded", avg_sub = "SmO2 at the start \u2192 lowest 5 s mean",
+         sig = paste0("Distribution: asymmetry ", paste(sprintf("%s %s", names(r$asym), ifelse(is.finite(r$asym), sprintf("%+.2f", r$asym), "n/a")), collapse = " \u00b7 ")),
+         sig_sub = paste0(paste(sprintf("%s: %s", names(r$asym), vapply(r$asym, comment_asym, "")), collapse = "; "), ". (right \u2212 left) / mean of the pair, computed when the pair desaturated by at least 10 percentage points.")),
+    list(domain = "Timing and coordination", avg = nth,
+         avg_sub = "seconds each signal took to reach half of its own response: the rise of HR and the desaturation of each site that desaturated by at least 5 percentage points",
+         sig = sprintf("Timing: spread %s s \u00b7 Coordination: %s independent courses of %d site%s", f(r$timing_spread), f(r$coord_pr, 1), r$n_part %||% 0L, if (isTRUE((r$n_part %||% 0L) == 1)) "" else "s"),
+         sig_sub = paste0(cap1(comment_timing(r$timing_spread)), "; ", comment_coord(r$coord_pr, r$n_part %||% 0L),
+                          ". Timing: the range of the half-response times (diamonds in the plot when this view is on). Coordination: participation ratio of the correlations between the sites' time courses, from 1 (one shared course) to the number of sites (each its own course)."))))
   rows
 }
 plot_task_family <- function(T, value, ylab) {

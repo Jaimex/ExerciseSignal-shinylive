@@ -22,8 +22,6 @@ jobs:
           error-on: '"warning"'
       - name: Headless interface test (every output, every built-in case)
         run: Rscript tests/interface/test_app.R
-      - name: XLSX export
-        run: Rscript tests/interface/test_export.R
   # Exact versions of the manuscript, restored from renv.lock
   lockfile:
     runs-on: ubuntu-latest

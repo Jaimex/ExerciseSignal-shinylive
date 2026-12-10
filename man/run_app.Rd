@@ -4,20 +4,17 @@
 \alias{run_app}
 \title{Start the ExerciseSignal platform}
 \usage{
-run_app(data_dir = NULL, ...)
+run_app(...)
 }
 \arguments{
-\item{data_dir}{Folder of the project database. By default the copy installed with the package.}
-
-\item{...}{Options passed to [shiny::shinyAppDir()], for example `list(port = 8765, launch.browser = FALSE)`
-through `options`.}
+\item{...}{Options passed to [shiny::shinyAppDir()], for example `options = list(port = 8765, launch.browser = FALSE)`.}
 }
 \value{
 A Shiny app object; it starts when printed at the console or when returned to [shiny::runApp()].
 }
 \description{
-Opens the Shiny interface (Learn, Data, Tests, Tasks, Sessions, Tutorial) with the project database that ships
-with the package (18 incremental cycling tests, 461 task bouts, 3 exercise sessions).
+Opens the Shiny interface (Tutorial, Tests, Tasks, Sessions), a demonstration with the project database that
+ships with the package (18 incremental cycling tests, 461 task bouts, 3 exercise sessions).
 }
 \examples{
 if (interactive()) run_app()

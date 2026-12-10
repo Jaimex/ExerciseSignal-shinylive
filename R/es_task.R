@@ -38,13 +38,19 @@ task_grid <- function(d) {
 }
 
 # ---------------------------------------------------------------------------------------------------------------------
-# Readings of one bout. Conventional: HR at the start (first 5 s), peak (5 s mean) and rise; time to half the rise; HR
-# change over the last 30 s; SmO2 at the start, minimum (5 s mean) and desaturation for each site. Organisation of the
-# response: how the peak desaturations are distributed over the sites (normalised Shannon entropy, 1 = every site
-# reaches a similar peak desaturation, whenever each peak occurred), the left-right asymmetry of each muscle pair (only when
-# the pair desaturates by at least 10 percentage points on average) and the change of HR and SmO2 over the last 30 s (bouts
-# of at least 30 s only).
-ES_TASK_RULES <- list(start_s = 5, pk_s = 5, end_s = 30, min_desat_asym = 10, still_bpm = 3, still_pp = 3)
+# Readings of one bout. Conventional: HR at the start (first 5 s), peak (5 s mean) and rise; time to half the rise; SmO2 at
+# the start, minimum (5 s mean) and desaturation for each site; TRIMP (task_trimp). Systems view, chosen because a bout of
+# 60-120 samples is too short for entropy or fractal measures but long enough to see how the parts of the response relate:
+#   distribution  how the peak desaturations are shared over the sites (normalised Shannon entropy, 1 = every site reaches
+#                 a similar peak desaturation, whenever each peak occurred) and the left-right asymmetry of each muscle
+#                 pair (only when the pair desaturates by at least 10 percentage points on average);
+#   coordination  how many independent time courses the sites that desaturated at least 5 percentage points follow:
+#                 participation ratio of the eigenvalues of their correlation matrix, (sum l)^2 / sum l^2, from 1 (one shared
+#                 course) to the number of sites (each site its own course);
+#   timing        the time each signal takes to reach half of its own response (HR rise, desaturation of each site) and the
+#                 spread of those times across heart and muscles;
+#   stability     the change of HR over the last 30 s (bouts of at least 30 s): whether HR was still rising at the end.
+ES_TASK_RULES <- list(start_s = 5, pk_s = 5, end_s = 30, min_desat_asym = 10, still_bpm = 3, still_pp = 3, min_desat_coord = 5, jump_pp = 20)
 task_valid <- function(v) sum(is.finite(v)) >= 20 && stats::sd(v, na.rm = TRUE) > 0
 roll_mean <- function(v, k) as.numeric(stats::filter(v, rep(1 / k, k), sides = 2))
 end_change <- function(v, rules = ES_TASK_RULES) { n <- length(v); if (n - 1 < rules$end_s) return(NA_real_); i <- (n - rules$end_s):n; ok <- is.finite(v[i]); if (sum(ok) < 10) return(NA_real_)
@@ -54,19 +60,31 @@ task_readings <- function(g, rules = ES_TASK_RULES) {
   hr0 <- mean(g$hr[seq_len(min(n, rules$start_s))], na.rm = TRUE); pk <- suppressWarnings(max(h5, na.rm = TRUE)); rise <- pk - hr0
   t50 <- if (is.finite(rise) && rise > 0) which(h5 >= hr0 + rise / 2)[1] - 1 else NA_real_
   site <- do.call(rbind, lapply(m, function(s) { v <- g[[s]]; v[!(v >= 0 & v <= 100)] <- NA
-    if (!task_valid(v)) return(data.frame(site = s, start = NA_real_, min = NA_real_, desat = NA_real_, t_min = NA_real_, end_change = NA_real_))
-    v5 <- roll_mean(v, rules$pk_s); s0 <- mean(v[seq_len(min(n, rules$start_s))], na.rm = TRUE)
-    data.frame(site = s, start = s0, min = min(v5, na.rm = TRUE), desat = s0 - min(v5, na.rm = TRUE), t_min = which.min(v5) - 1, end_change = end_change(v, rules)) }))
+    if (!task_valid(v)) return(data.frame(site = s, start = NA_real_, min = NA_real_, desat = NA_real_, t_min = NA_real_, t_half = NA_real_, end_change = NA_real_, max_jump = NA_real_))
+    v5 <- roll_mean(v, rules$pk_s); s0 <- mean(v[seq_len(min(n, rules$start_s))], na.rm = TRUE); ds <- s0 - min(v5, na.rm = TRUE)
+    th <- if (is.finite(ds) && ds > 0) which(v5 <= s0 - ds / 2)[1] - 1 else NA_real_
+    # largest change between consecutive seconds: changes of 20 percentage points or more in one second exceed what muscle
+    # oxygenation can do and point to the sensor (movement, loss of contact); the site is flagged, not removed
+    data.frame(site = s, start = s0, min = min(v5, na.rm = TRUE), desat = ds, t_min = which.min(v5) - 1, t_half = th, end_change = end_change(v, rules),
+               max_jump = suppressWarnings(max(abs(diff(v)), na.rm = TRUE))) }))
   d <- pmax(site$desat, 0); spread <- if (all(is.finite(d)) && length(d) >= 2 && sum(d) > 0) { q <- d / sum(d); q <- q[q > 0]; -sum(q * log(q)) / log(length(d)) } else NA_real_
   pair <- unique(sub("^(Left|Right) ", "", m)); asym <- vapply(pair, function(p) { L <- site$desat[site$site == paste("Left", p)]; R <- site$desat[site$site == paste("Right", p)]
     if (length(L) != 1 || length(R) != 1 || !is.finite(L) || !is.finite(R) || mean(c(L, R)) < rules$min_desat_asym) NA_real_ else (R - L) / mean(c(L, R)) }, 0)
+  # coordination of the sites that took part (desaturation of at least min_desat_coord percentage points)
+  part <- site$site[is.finite(site$desat) & site$desat >= rules$min_desat_coord]
+  pr <- if (length(part) >= 2) { X <- vapply(part, function(s) { v <- g[[s]]; v[!(v >= 0 & v <= 100)] <- NA; roll_mean(v, rules$pk_s) }, numeric(n))
+    X <- X[stats::complete.cases(X), , drop = FALSE]; if (nrow(X) >= 20 && all(apply(X, 2, stats::sd) > 0)) { l <- eigen(stats::cor(X), symmetric = TRUE, only.values = TRUE)$values; sum(l)^2 / sum(l^2) } else NA_real_ } else NA_real_
+  # timing: half-response times of HR and of the sites that took part
+  th <- c(HR = if (is.finite(rise) && rise >= rules$still_bpm) t50 else NA_real_, setNames(site$t_half[match(part, site$site)], part)); th <- th[is.finite(th)]
   list(family = attr(g, "family"), person = attr(g, "person"), variation = attr(g, "variation"), dur_s = n - 1,
        hr_start = hr0, hr_peak = pk, hr_rise = rise, hr_t50 = t50, hr_end_change = end_change(g$hr, rules),
-       site = site, spread = spread, asym = asym)
+       site = site, spread = spread, asym = asym, n_part = length(part), coord_pr = pr, t_half = th,
+       timing_spread = if (length(th) >= 2) diff(range(th)) else NA_real_)
 }
 task_row <- function(r) { s <- r$site
   out <- data.frame(family = r$family, person = r$person, variation = r$variation, dur_s = r$dur_s, hr_start = r$hr_start, hr_peak = r$hr_peak, hr_rise = r$hr_rise,
-                    hr_t50 = r$hr_t50, hr_end_change = r$hr_end_change, local_spread = r$spread, stringsAsFactors = FALSE)
+                    hr_t50 = r$hr_t50, hr_end_change = r$hr_end_change, local_spread = r$spread,
+                    coord_pr = if (is.null(r$coord_pr)) NA_real_ else r$coord_pr, timing_spread = if (is.null(r$timing_spread)) NA_real_ else r$timing_spread, stringsAsFactors = FALSE)
   for (k in seq_len(nrow(s))) { nm <- gsub(" ", "_", tolower(s$site[k])); out[[paste0("desat_", nm)]] <- s$desat[k]; out[[paste0("smo2end_", nm)]] <- s$end_change[k] }
   for (p in names(r$asym)) out[[paste0("asym_", tolower(p))]] <- r$asym[[p]]
   out }
@@ -83,6 +101,8 @@ task_concordance <- function(T, value) {
 comment_spread_local <- function(s) if (!is.finite(s)) "not available (a site is missing)" else if (s >= 0.9) "similar peak desaturation across sites" else if (s >= 0.75) "larger peak desaturation at some sites" else "peak desaturation concentrated at one or two sites"
 comment_asym <- function(a) if (!is.finite(a)) "not computed (small or missing desaturation)" else if (abs(a) < 0.2) "similar on both sides" else if (a > 0) "larger on the right" else "larger on the left"
 comment_end <- function(x, unit = "bpm") if (!is.finite(x)) "not computed (bout shorter than 30 s)" else if (abs(x) < 3) "little change in the last 30 s" else if (x > 0) sprintf("still rising at the end (%+.0f %s in the last 30 s)", x, unit) else sprintf("still falling at the end (%+.0f %s in the last 30 s)", x, unit)
+comment_coord <- function(pr, k) if (!is.finite(pr)) "not computed (fewer than two sites desaturated by 5 percentage points)" else if (pr <= 1.5) sprintf("the %d sites that took part followed one shared time course", k) else if (pr <= 2.5) "the sites followed two partly independent time courses" else "the sites followed largely independent time courses"
+comment_timing <- function(sp) if (!is.finite(sp)) "not computed (fewer than two signals responded)" else if (sp < 10) "heart and muscles reached half their response almost together" else if (sp <= 30) "the responses were staggered in time" else "the responses were widely staggered in time"
 comment_w <- function(w) if (!is.finite(w)) "too few people with every variation" else if (w >= 0.7) "most people rank the variations in the same order" else if (w >= 0.4) "partial agreement between people" else "people rank the variations differently"
 rbind_fill <- function(L) { nm <- unique(unlist(lapply(L, names)))
   do.call(rbind, lapply(L, function(d) { for (k in setdiff(nm, names(d))) d[[k]] <- NA; d[, nm] })) }
@@ -92,8 +112,22 @@ task_table <- function(R) { T <- rbind_fill(lapply(R, task_row))
   T }
 # Measures offered when variations of a family are compared
 task_measures <- function(T, systems = TRUE) { pr <- sub("^desat_", "", grep("^desat_[a-z]+$", names(T), value = TRUE)); pr <- pr[vapply(pr, function(p) any(is.finite(T[[paste0("desat_", p)]])), TRUE)]
-  c(setNames("hr_rise", "HR rise (bpm)"), setNames("hr_peak", "HR peak (bpm)"), setNames(paste0("desat_", pr), paste0(tools::toTitleCase(pr), " desaturation, mean of both sides (pp)")),
-    if (systems) setNames("local_spread", "Spread of peak desaturation across sites (0-1)")) }
+  c(setNames("hr_rise", "HR rise (bpm)"), setNames("hr_peak", "HR peak (bpm)"), if ("trimp" %in% names(T)) setNames("trimp", "TRIMP of the bout (units)"),
+    setNames(paste0("desat_", pr), paste0(tools::toTitleCase(pr), " desaturation, mean of both sides (pp)")),
+    if (systems) c(setNames("local_spread", "Distribution: spread of peak desaturation across sites (0-1)"),
+                   setNames("coord_pr", "Coordination: independent time courses of the sites (1 to 4)"),
+                   setNames("timing_spread", "Timing: spread of half-response times, heart and sites (s)"),
+                   setNames("hr_end_change", "Stability: HR change in the last 30 s (bpm)"))) }
+# TRIMP of each bout. Without a test of maximal HR or a seated rest, the HR reserve of each person is taken from that person's
+# own bouts: from the lowest HR at the start of any bout to the highest 5 s peak of any bout. TRIMP is therefore relative to
+# the range each person reached in these tasks; it compares variations within a person and is not comparable with the TRIMP
+# of a test or a session.
+task_trimp <- function(G, T, sex = "men") {
+  rest <- tapply(T$hr_start, T$person, min, na.rm = TRUE); mx <- tapply(T$hr_peak, T$person, max, na.rm = TRUE)
+  out <- t(vapply(seq_along(G), function(k) { p <- T$person[k]; r0 <- rest[[p]]; m0 <- mx[[p]]
+    c(trimp = trimp_banister(G[[k]]$hr, r0, m0, sex = sex)$total, hrr_rest = r0, hrr_max = m0, hrr_peak_pct = 100 * (T$hr_peak[k] - r0) / (m0 - r0)) }, numeric(4)))
+  as.data.frame(out)
+}
 # Files that run far beyond the other bouts of their family (more than 1.5 times the family median, usually because
 # recording went on into recovery) are cut to the family median, so that every bout of a family covers the same work.
 task_trim <- function(G) { fam <- vapply(G, function(g) attr(g, "family"), ""); n <- vapply(G, nrow, 0L)

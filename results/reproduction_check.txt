@@ -29,3 +29,14 @@ tools/capture_v18.py.
    combinations and 0 errors. The WebAssembly export itself (shinylive::export) runs on GitHub Actions
    (.github/workflows/shinylive.yaml) and was not run here, because this build environment cannot reach CRAN or
    the webR package repository.
+
+5. Educational demonstration (interface changes after manuscript v18.2; the manuscript was not changed). The Learn and
+   Data pages, uploads and the XLSX export were removed; the Tutorial became the opening page; tasks gained TRIMP and the
+   systems readings for short series (timing, coordination, sensor check); sessions gained the card on the organisation
+   of the load. Checks of this version (10 December 2026):
+   - R CMD check: Status 1 NOTE (installed size).
+   - Unit tests: PASS 321, FAIL 0 (17 new expectations for the new readings).
+   - Headless interface test: 3864 output and state combinations (42 outputs x 92 states, every worked case of the
+     Tutorial included), 0 errors; the same from the Shinylive bundle in ordinary R without the package installed.
+   The analysis scripts and results/numbers.json were not rerun: the manuscript still reports 304 unit-test
+   expectations and 3124 interface combinations, which describe release v18.2.

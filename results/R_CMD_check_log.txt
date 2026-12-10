@@ -21,7 +21,7 @@
 * checking for sufficient/correct file permissions ... OK
 * checking whether package ‘ExerciseSignal’ can be installed ... OK
 * checking installed package size ... NOTE
-  installed size is 14.9Mb
+  installed size is 14.8Mb
   sub-directories of 1Mb or more:
     extdata  13.6Mb
 * checking package directory ... OK

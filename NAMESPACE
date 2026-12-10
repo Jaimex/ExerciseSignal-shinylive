@@ -6,6 +6,5 @@ importFrom(stats, acf, approx, ar, arima.sim, ave, ccf, coef, confint, cor, dist
            median, nls, optim, optimHess, predict, qf, qnorm, quantile, residuals, rnorm, runif, runmed, sd, setNames,
            smooth.spline, vcov)
 importFrom(utils, modifyList, tail, read.csv, write.csv)
-importFrom(shiny, tags)
+importFrom(shiny, tags, tagList)
 importFrom(bslib, bs_theme)
-importFrom(writexl, write_xlsx)

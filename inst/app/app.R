@@ -1,6 +1,6 @@
 # =============================================================================
 # ExerciseSignal 1.0 - load, response and recovery in exercise tests, exercise tasks and exercise sessions, read conventionally and with
-# complexity measures. A work in progress: updated versions are released with a change log (CHANGES.md).
+# a systems view. Demonstration with the project database only (no uploads); updated versions are released with a change log (CHANGES.md).
 # Shiny interface. Tests: incremental tests with power (R/es_signal.R, R/es_complexity.R, R/es_test_views.R).
 # Tasks: short bouts of exercise families and their variations (R/es_task.R, R/es_task_views.R).
 # Sessions: exercise sessions read by phase and set by set (R/es_phase.R); internal load and its organisation (R/es_load.R).
@@ -116,7 +116,15 @@ table.dataTable{font-size:.82rem;}
 @media(max-width:900px){.es-takes{grid-template-columns:1fr;}}
 @media(max-width:600px){.es-rd{grid-template-columns:repeat(2,minmax(0,1fr));}.es-rd>.hd{display:none;}.es-rd>.dm{grid-column:1/-1;background:#fafafb;}.es-rd>div{padding:.5rem;}.es-rd .big{font-size:1rem;}}"
 
-CSS <- paste0(CSS, ".es-step{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.8rem 1rem;margin-bottom:.8rem;}.es-step-n{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9b1150;font-weight:700;}.cxc{font-size:.76rem;color:#6b7280;}")
+CSS <- paste0(CSS, ".es-about{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.7rem 1rem;margin:.2rem 0 1rem;}.es-about summary{font-weight:600;color:#9b1150;cursor:pointer;}.es-about-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-top:.6rem;font-size:.9rem;}.es-about-grid p{margin-bottom:.4rem;}",
+  ".es-howto{font-size:.84rem;color:#374151;background:#f9fafb;border-radius:8px;padding:.55rem .8rem;margin:.6rem 0 0;}",
+  ".es-hero{background:#fff;border:1px solid #e5e7eb;border-top:4px solid #9b1150;border-radius:10px;padding:1.1rem 1.3rem;margin-bottom:1rem;}.es-hero h3{font-size:1.35rem;margin-bottom:.6rem;}",
+  ".es-props{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.7rem;}.es-prop{border:1px solid #e5e7eb;border-left:4px solid #9b1150;border-radius:8px;padding:.6rem .8rem;display:flex;flex-direction:column;gap:.25rem;font-size:.88rem;}.es-prop em{font-size:.78rem;color:#6b7280;font-style:normal;}",
+  ".es-cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;}.es-case{border:1px solid #e5e7eb;border-radius:10px;padding:.8rem 1rem;font-size:.88rem;display:flex;flex-direction:column;gap:.35rem;}.es-case p{color:#4b5563;margin:0;flex-grow:1;}.es-case-n{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:#9b1150;font-weight:700;}",
+  ".es-org{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-bottom:.8rem;}.es-org div{border:1px solid #e5e7eb;border-top:3px solid #9b1150;border-radius:8px;padding:.5rem .7rem;font-size:.8rem;color:#6b7280;}.es-org b{display:block;font-size:1.15rem;color:#1f2937;}",
+  ".es-flag{margin-top:.35rem;padding:.35rem .55rem;border-radius:6px;background:#fff7ed;border-left:3px solid #b45309;color:#7c2d12;font-size:.78rem;}",
+  "@media (max-width: 900px){.es-props,.es-cases,.es-org,.es-about-grid{grid-template-columns:1fr;}}",
+  ".es-step{background:#fff;border:1px solid #e5e7eb;border-radius:10px;padding:.8rem 1rem;margin-bottom:.8rem;}.es-step-n{font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;color:#9b1150;font-weight:700;}.cxc{font-size:.76rem;color:#6b7280;}")
 
 # ---------------------------------------------------------------------------
 # Session plots
@@ -199,7 +207,7 @@ test_load <- function(df, sex = "men") {
 plot_load <- function(df, L) {
   if (is.null(L) || !is.finite(L$trimp)) return(plotly_empty())
   p <- plot_ly(x = L$t / 60, y = L$cum, type = "scatter", mode = "lines", line = list(color = COL$mag, width = 2), name = "Cumulative TRIMP")
-  if (length(L$pulse_t)) p <- add_trace(p, x = L$pulse_t / 60, y = approx(L$t, L$cum, L$pulse_t)$y, type = "scatter", mode = "markers", marker = list(color = COL$ink, size = 7, symbol = "line-ns-open"), name = "Load pulse")
+  if (length(L$pulse_t)) p <- add_trace(p, x = L$pulse_t / 60, y = approx(L$t, L$cum, L$pulse_t)$y, type = "scatter", mode = "markers", inherit = FALSE, marker = list(color = COL$ink, size = 9, symbol = "line-ns-open", line = list(width = 2, color = COL$ink)), name = "Load pulse")
   layout(p, xaxis = list(title = "Time (min)"), yaxis = list(title = "Cumulative TRIMP"), legend = list(orientation = "h", y = -0.3), margin = list(l = 60, r = 20, t = 10, b = 40)) |> with_shapes(phase_shapes(df)) |> config(displaylogo = FALSE)
 }
 session_rows <- function(df, an) {
@@ -265,8 +273,14 @@ window_table_html <- function(S) {
 # ---------------------------------------------------------------------------
 # UI
 # ---------------------------------------------------------------------------
-guide_view <- function() if (file.exists("www/guide.html")) card(fill = FALSE, card_body(class = "es-guide", includeHTML("www/guide.html"))) else NULL
-NO_DB <- "The project database (inst/extdata/project in the source folder) was not found. Add a CSV file, or download a template to see the format."
+guide_view <- function() if (file.exists("www/guide.html")) card(fill = FALSE, card_header("Guide to the indicators"), card_body(class = "es-guide", includeHTML("www/guide.html"))) else NULL
+NO_DB <- "The project database (inst/extdata/project in the source folder) was not found."
+SYS_LABEL <- "Systems view: how the response is organised"
+# A short explanation at the top of each page: what is measured, what the conventional summary says, what the systems view adds.
+about <- function(title, conv, sys) tags$details(class = "es-about", open = NA, tags$summary(title),
+  tags$div(class = "es-about-grid", tags$div(class = "es-trad", tags$div(class = "es-h", "Conventional summary"), conv),
+           tags$div(class = "es-sig", tags$div(class = "es-h", "Systems view (switch above)"), sys)))
+howto <- function(...) tags$p(class = "es-howto", tags$b("How to read it. "), ...)
 test_page <- card(fill = FALSE, card_body(
   uiOutput("quality"),
   card(fill = FALSE, card_header("Test summary"), uiOutput("readings")),
@@ -281,79 +295,122 @@ test_page <- card(fill = FALSE, card_body(
       card(fill = FALSE, card_header("What remains after accounting for power?"), uiOutput("cx_table")),
       card(fill = FALSE, card_header("Do heart and muscle still vary together?"), plotlyOutput("p_dcca", height = "290px"),
         tags$p(class = "es-note", "Grey: recorded signals, which share the response to power. Magenta: residuals.")))),
-  accordion(open = FALSE,
-    accordion_panel("Internal load of the test (TRIMP)", uiOutput("test_trimp"))),
-  downloadButton("xlsx", "Export test (XLSX)", class = "btn-outline-secondary my-3")))
+  card(fill = FALSE, card_header("Internal load of the test (TRIMP)"), uiOutput("test_trimp"))))
 ui <- page_navbar(
   title = tags$img(src = "exercisesignal_logo.png", height = "40px"),
-  window_title = "ExerciseSignal", theme = THEME, fillable = FALSE, id = "view", selected = "Learn",
+  window_title = "ExerciseSignal", theme = THEME, fillable = FALSE, id = "view", selected = "Tutorial",
   header = tags$head(tags$style(HTML(CSS)), tags$link(rel = "icon", href = "exercisesignal_logo.png")),
-  nav_panel("Learn",
-    includeHTML("www/lesson-fragment.html"),
-    div(class = "eslesson", actionButton("lesson_session", "Explore the exercise sessions"), actionButton("lesson_test", "Explore the ramp test"), actionButton("lesson_tasks", "Explore the exercise tasks"), actionButton("lesson_sets", "Explore the repeated sets"), actionButton("lesson_order", "Try changing the order"))),
-  nav_panel("Data",
-    layout_sidebar(
-      sidebar = sidebar(width = 380,
-        tags$div(class = "es-step", tags$div(class = "es-step-n", "1 · What to read"),
-          radioButtons("kind", NULL, c("Tests", "Tasks", "Sessions"), inline = TRUE), uiOutput("kind_note")),
-        tags$div(class = "es-step", tags$div(class = "es-step-n", "2 · Data"),
-          radioButtons("source", NULL, c("Project database" = "db", "Add CSV" = "csv"), inline = TRUE),
-          conditionalPanel("input.source == 'db'", selectInput("pick", NULL, choices = NULL, selectize = FALSE), uiOutput("db_note"),
-            actionButton("open", "Open", class = "btn-primary")),
-          conditionalPanel("input.source == 'csv'",
-            textInput("up_name", "Name", "My record"),
-            fileInput("csv", NULL, multiple = TRUE, accept = c(".csv", "text/csv"), placeholder = "one or more CSV files"),
-            actionButton("analyse", "Analyse and open", class = "btn-primary"),
-            tags$div(downloadButton("template", "CSV template", class = "btn-outline-secondary btn-sm mt-2")),
-            uiOutput("csv_note")))),
-      card(fill = FALSE, card_header(textOutput("preview_title", inline = TRUE)), plotlyOutput("p_preview", height = "460px")),
-      card(fill = FALSE, card_header("Blocks"), DTOutput("t_blocks", height = "auto")))),
+  nav_panel("Tutorial",
+    tags$div(class = "es-hero", tags$h3("ExerciseSignal: read an exercise record twice"),
+      tags$p("Every record of exercise can be read in two ways. The ", tags$b("conventional summary"), " says how much: means, peaks, rises, recovery and training impulse (TRIMP). The ",
+             tags$b("systems view"), " says how: how the response was distributed, timed and coordinated across the heart and the muscles, how it changed while the exercise went on, how the load was organised in time and how people differed. Both describe the same data; the second asks what the first averages away."),
+      tags$p("This is a demonstration with the project database: 18 incremental cycling tests, 461 bouts of 36 exercise variations (34 people) and 3 exercise sessions. Each page starts with a short explanation; the switch at the top of each page adds the systems view.")),
+    card(fill = FALSE, card_header("What the systems view looks at"),
+      tags$div(class = "es-props",
+        tags$div(class = "es-prop", tags$b("Distributed"), tags$span("Where was the response? Shared across muscle sites and sides, or concentrated?"), tags$em("Tasks: spread, asymmetry")),
+        tags$div(class = "es-prop", tags$b("Timed"), tags$span("When did each part respond? Together, or one after another?"), tags$em("Tasks: timing; when the difference between muscles appears")),
+        tags$div(class = "es-prop", tags$b("Coordinated"), tags$span("Did the parts move as one unit or follow their own courses?"), tags$em("Tests: heart\u2013muscle coupling. Tasks: coordination")),
+        tags$div(class = "es-prop", tags$b("Changing"), tags$span("Was there a steady state, or did the response keep moving? What does the load leave unexplained?"), tags$em("Tests: residual, entropy, DFA. Tasks: stability. Sessions: windows, cost of repeated sets")),
+        tags$div(class = "es-prop", tags$b("Organised"), tags$span("How was the effort delivered in time: regular, random or in clusters? Spread over the session or concentrated?"), tags$em("Sessions: burstiness, spread, evenness")),
+        tags$div(class = "es-prop", tags$b("Individual"), tags$span("Is the hardest option the same for everyone?"), tags$em("Tasks: first choice and agreement between people (Kendall's W)")))),
+    card(fill = FALSE, card_header("Worked cases: a question, where to look, what to notice"),
+      tags$div(class = "es-cases",
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Tests"), tags$b("Does removing the response to power make heart rate look more irregular?"),
+          tags$p("Sample entropy depends on its tolerance. If each series uses its own tolerance (0.2 SD), a smaller residual makes the same fluctuations look less predictable. Read the entropy at a stated tolerance in bpm, and the heart\u2013muscle coupling before and after power is accounted for."),
+          actionButton("case_test", "Open a test with the systems view", class = "btn-sm btn-outline-primary")),
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Tasks"), tags$b("Which squat is hardest, and for whom?"),
+          tags$p("Look at soleus desaturation across the six squat variations, one line per person. Notice how often the jump squat comes first, and then how much people agree on the order of all six (Kendall's W)."),
+          actionButton("case_squat", "Compare the squat variations", class = "btn-sm btn-outline-primary")),
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Tasks"), tags$b("Do heart and muscles respond together?"),
+          tags$p("In one bout of treadmill running (person P14), the diamonds mark when each signal reached half of its response. The calf (gastrocnemius) gets there first, heart rate and thigh (vastus lateralis) about 15 s later. Change the person to see how much this order varies."),
+          actionButton("case_run", "Open a running bout", class = "btn-sm btn-outline-primary")),
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Tasks"), tags$b("Is the difference between muscles set early, or does it build?"),
+          tags$p("For treadmill running, compare the group curve with the lines of each person between an early and a late window. The medians hardly change; most individuals do."),
+          actionButton("case_course", "See the time course", class = "btn-sm btn-outline-primary")),
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Sessions"), tags$b("Same TRIMP, same session?"),
+          tags$p("Cases 1 and 2 reach a similar TRIMP. Open the organisation of the load: the pulses, the gaps between them, their spread over the session and how evenly the TRIMP accumulated."),
+          actionButton("case_trimp", "Compare how the load was organised", class = "btn-sm btn-outline-primary")),
+        tags$div(class = "es-case", tags$div(class = "es-case-n", "Sessions"), tags$b("When did repeated exercises start to cost more?"),
+          tags$p("In the resistance circuit each exercise is repeated three times. The cost index compares each repetition with the first; the magenta line marks the set from which later repetitions kept costing more."),
+          actionButton("case_sets", "Open the repeated sets", class = "btn-sm btn-outline-primary")))),
+    card(fill = FALSE, card_header("Keep the values, change the order"),
+      tags$p("The five series below contain exactly the same 181 values, so their mean, SD, extremes and histogram are identical. Choose two, guess which repeats its local patterns more, then reveal the readings. Move the template (black diamonds) to see how SampEn counts: its first two values match wherever two successive values lie within the tolerance of them (light marks); the matches whose next value also agrees with the template's third (dark marks) survive."),
+      layout_columns(col_widths = c(3, 9),
+        tags$div(
+          selectInput("ord_a", "First series", choices = setNames(names(ORDER_LAB), ORDER_LAB), selected = "B", selectize = FALSE),
+          selectInput("ord_b", "Second series", choices = setNames(names(ORDER_LAB), ORDER_LAB), selected = "D", selectize = FALSE),
+          sliderInput("ord_i", "Template starts at sample", min = 1, max = ORDER_N - 2, value = 60, step = 1),
+          checkboxInput("ord_show", "Reveal the readings", FALSE),
+          uiOutput("ord_table")),
+        plotlyOutput("p_order", height = "430px")),
+      tags$p(class = "es-note", "Tolerance ±1.2 units (0.2 SD) for every series, because the values are the same. Similar continuation = exp(−SampEn). DFA α1 over boxes of 4–16 samples.")),
+    guide_view()),
   nav_panel("Tests",
     layout_columns(col_widths = c(7, 5), selectInput("test", "Test", choices = names(TEST_DATA), width = "100%", selectize = FALSE),
       tags$div(class = "d-flex justify-content-end align-items-end gap-3 mt-2", selectInput("sex_t", "Sex (TRIMP weighting)", c("Men" = "men", "Women" = "women"), width = "150px", selectize = FALSE),
-        input_switch("systems_t", "Explore the pattern behind the summary", value = FALSE))),
-    navset_card_underline(
+        input_switch("systems_t", SYS_LABEL, value = FALSE))),
+    about("About this page: an incremental cycling test",
+      tags$p("Power rose step by step until the person stopped. The conventional summary reports what was reached (peak power, heart rate, muscle oxygen saturation), how the response followed the load and how quickly heart rate recovered."),
+      tags$p("The response predicted from power is removed and what remains is read: its size, its predictability at a stated tolerance (sample entropy) and its persistence (DFA \u03b11), and whether heart and muscle still vary together once their shared dependence on power is removed.")),
+    navset_card_underline(id = "tests_tab",
       nav_panel("One test", test_page),
       nav_panel("Compare tests",
         selectizeInput("cmp_tests", "Two tests side by side; three or more as a table", choices = names(TEST_DATA), selected = head(names(TEST_DATA), 2), multiple = TRUE, width = "100%"),
         tags$p(class = "es-note", "Each test is a different person: differences are between people, not change over time. One tolerance in bpm is used for every test."),
         uiOutput("cmp_test_body")))),
   nav_panel("Tasks",
-    layout_columns(col_widths = c(3, 3, 3, 3), selectInput("tfam", "Exercise family", choices = NULL, width = "100%", selectize = FALSE),
+    layout_columns(col_widths = c(3, 3, 2, 2, 2), selectInput("tfam", "Exercise family", choices = NULL, width = "100%", selectize = FALSE),
       selectInput("tvar", "Variation", choices = NULL, width = "100%", selectize = FALSE), selectInput("tper", "Person", choices = NULL, width = "100%", selectize = FALSE),
-      tags$div(class = "d-flex justify-content-end align-items-end mt-2", input_switch("systems_k", "Explore the pattern behind the summary", value = FALSE))),
-    navset_card_underline(
+      selectInput("sex_k", "Sex (TRIMP weighting)", c("Men" = "men", "Women" = "women"), width = "100%", selectize = FALSE),
+      tags$div(class = "d-flex justify-content-end align-items-end mt-2", input_switch("systems_k", SYS_LABEL, value = FALSE))),
+    about("About this page: short exercise tasks",
+      tags$p("Each file is one bout of 60\u2013120 s of an exercise variation (six families, six variations each), with heart rate and muscle oxygen saturation (SmO2) at four sites: two muscles, left and right. The conventional summary reports how far heart rate rose, the internal load of the bout (TRIMP) and how much each site desaturated."),
+      tags$p("A bout is too short for entropy or fractal measures, which need hundreds of samples, but long enough to see how the parts of the response relate. The systems view reads four properties: ", tags$b("distribution"), " (were the sites and sides loaded alike?), ",
+             tags$b("timing"), " (did heart and muscles reach half their response together?), ", tags$b("coordination"), " (did the sites follow one course?) and ", tags$b("stability"), " (was heart rate still rising at the end?). Compare variations adds whether people agree on the hardest variation and when the difference between muscles appears.")),
+    navset_card_underline(id = "tasks_tab",
       nav_panel("One bout",
-        tags$p(class = "es-note", "A task is one short bout of an exercise variation. The summary gives the conventional readings: how far heart rate rose and how much each muscle site desaturated. The switch above adds three readings of how the response was organised: whether the sites reached similar peak desaturation, whether one side desaturated more, and whether heart rate was still rising in the last 30 s."),
         card(fill = FALSE, card_header("Bout summary"), uiOutput("task_rows")),
-        card(fill = FALSE, card_header("Heart rate and muscle oxygenation during the bout"), plotlyOutput("p_task", height = "420px"))),
+        card(fill = FALSE, card_header("Heart rate and muscle oxygenation during the bout"), plotlyOutput("p_task", height = "440px"),
+          howto("Heart rate (top) usually rises through the whole bout; SmO2 (bottom) falls when the muscle uses more oxygen than is delivered. With the systems view on, a diamond marks when each signal reached half of its own response: diamonds close together mean heart and muscles responded together, diamonds far apart mean one led the other."))),
       nav_panel("Compare variations",
-        tags$p(class = "es-note", "Each line is one person across the variations of the family; the magenta mark is the median. Changing the variation changes the constraints of the task, and the response can move between the heart and the muscles and between muscles. The switch above adds whether people agree on the hardest variation and when the difference between muscles appears."),
-        selectInput("tmeas", "Measure", choices = NULL, width = "360px", selectize = FALSE),
-        card(fill = FALSE, card_header("The same family, different variations"), plotlyOutput("p_task_fam", height = "380px")),
+        selectInput("tmeas", "Measure", choices = NULL, width = "460px", selectize = FALSE),
+        card(fill = FALSE, card_header("The same family, different variations"), plotlyOutput("p_task_fam", height = "380px"),
+          howto("Each grey line is one person across the variations of the family, ordered by the median (magenta). Parallel lines mean people respond alike and differ only in level; crossing lines mean the variation that is hardest for one person is not the hardest for another. Changing the variation changes the constraints of the task, and the response can move between the heart and the muscles and between muscles.")),
         conditionalPanel("input.systems_k",
-        card(fill = FALSE, card_header("Is the hardest variation the same for everyone?"), uiOutput("task_w"), plotlyOutput("p_task_rank", height = "360px")),
+        card(fill = FALSE, card_header("Is the hardest variation the same for everyone?"), uiOutput("task_w"), plotlyOutput("p_task_rank", height = "360px"),
+          howto("Each row is a person and each column a variation; the darkest cell is the variation with the largest value for that person (rank 1). A column that is dark in every row is a shared first choice. Kendall's W summarises the whole table: 1 when everyone ranks all variations in the same order, 0 when the orders are unrelated.")),
         card(fill = FALSE, card_header("Does the difference between muscle sites emerge early or build during the bout?"),
-          tags$p(class = "es-note", "For the variation chosen above: desaturation of each muscle (mean of left and right) from the first 5 s, median of the people, with an early window (20–29 s) and a late window (the 10 s that end 10 s before the usual end of the bout). Right, the difference between the two muscles in each window, one line per person. Bouts enter only with valid values at all four sites in at least 80% of the seconds that the first 5 s and each window should contain (seconds missing from the file count as invalid)."),
-          uiOutput("task_course_txt"), plotlyOutput("p_task_course", height = "360px"))),
-        card(fill = FALSE, card_header("Medians by variation"), tableOutput("t_task_fam"))),
-      nav_panel("Add task files",
-        tags$p("One CSV per bout, named Family_Person_Variation.csv, with TIME (hh:mm:ss ms), HeartRate(bpm) and up to four SmO2 columns named \"Left …\" and \"Right …\" (decimal commas are accepted). An optional row starting with Stab_Mean holds standing values before the bout."),
-        fileInput("tcsv", NULL, multiple = TRUE, accept = c(".csv", "text/csv"), placeholder = "one or more task files"),
-        uiOutput("task_up_note")))),
+          uiOutput("task_course_txt"), plotlyOutput("p_task_course", height = "360px"),
+          howto("Left: desaturation of each muscle (mean of left and right) from the first 5 s, median of the people, with an early window (20\u201329 s) and a late window (the 10 s that end 10 s before the usual end of the bout). Right: the difference between the two muscles in each window, one line per person. Flat lines mean the contrast was set early; sloping lines mean it kept changing. The group medians can stay put while most individuals change. Bouts enter only with valid values at all four sites in at least 80% of the seconds that the first 5 s and each window should contain."))),
+        card(fill = FALSE, card_header("Medians by variation"), tableOutput("t_task_fam"))))),
   nav_panel("Sessions",
     layout_columns(col_widths = c(7, 5), selectInput("ses", "Session", choices = names(SES_DATA), width = "100%", selectize = FALSE),
       tags$div(class = "d-flex justify-content-end align-items-end gap-3 mt-2", selectInput("sex_s", "Sex (TRIMP weighting)", c("Men" = "men", "Women" = "women"), width = "150px", selectize = FALSE),
         numericInput("hrmax_s", "HRmax (bpm; empty = session peak)", value = NA, min = 120, max = 230, width = "190px"),
-        input_switch("systems_s", "Explore the pattern behind the summary", value = FALSE))),
-    navset_card_underline(
+        input_switch("systems_s", SYS_LABEL, value = FALSE))),
+    about("About this page: exercise sessions",
+      tags$p("Three sessions recorded from start to finish: a resistance circuit and two concurrent sessions (resistance exercises followed by a run). The conventional summary reports duration, heart rate, heart-rate variability, muscle oxygenation, the training impulse (TRIMP) and the cardiac cost of each set."),
+      tags$p("TRIMP says how much load; it does not say how the load was delivered. The systems view describes the organisation of the load in time (", tags$b("burstiness"), ", ", tags$b("spread"), " and ", tags$b("evenness"),
+             "), whether nominally repeated sets kept the same cost, and how the fluctuations of heart rate changed between comparable five-minute windows.")),
+    navset_card_underline(id = "ses_tab",
       nav_panel("One session",
         uiOutput("ses_note"),
         card(fill = FALSE, card_header("Session summary"), uiOutput("ses_rows")),
         card(fill = FALSE, card_header("Continuous data (shaded: exercise; dotted: fixed windows)"), plotlyOutput("p_ses", height = "460px")),
-        card(fill = FALSE, card_header("Internal load of the session and how it was distributed in time"),
-          tags$p("TRIMP (Banister): minutes of exercise weighted by the fraction of heart-rate reserve used, with the weighting for men or women chosen above. Load pulses: rises of at least 15 bpm in heart rate that fall back by at least 10 bpm, usually one per set or effort (ticks). Three questions follow. How intermittent? Pulses per 10 min. How regular? Burstiness of the gaps between pulses: −1 when every gap has the same length (a metronome), about 0 when gaps vary as much as random arrivals, towards +1 when pulses come in clusters separated by long gaps. How distributed? Spread of the pulses over five equal parts of the session: 1 when each part holds the same number of pulses, lower when they gather in some parts. Evenness applies the same idea to TRIMP minute by minute."),
-          plotlyOutput("p_load", height = "300px")),
+        card(fill = FALSE, card_header("Internal load of the session (TRIMP)"), plotlyOutput("p_load", height = "300px"),
+          howto("TRIMP (Banister) adds up the minutes of exercise, each weighted by the fraction of heart-rate reserve used (weighting for men or women above). The curve is the TRIMP accumulated from the end of the baseline; steep stretches are the costly parts of the session. Ticks mark the load pulses used by the systems view.")),
+        conditionalPanel("input.systems_s",
+          card(fill = FALSE, card_header("How was the load organised in time?"), uiOutput("org_values"),
+            layout_columns(col_widths = c(6, 6),
+              tags$div(tags$div(class = "es-h", "1 \u00b7 Load pulses"), plotlyOutput("p_org_pulses", height = "230px"),
+                tags$p(class = "es-note", "A load pulse is a rise of at least 15 bpm in heart rate (5 s mean) that falls back by at least 10 bpm: usually one per set or effort. Pulses per 10 min say how intermittent the session was.")),
+              tags$div(tags$div(class = "es-h", "2 \u00b7 Burstiness: the gaps between pulses"), plotlyOutput("p_org_gaps", height = "230px"),
+                tags$p(class = "es-note", "B = (SD \u2212 mean) / (SD + mean) of the gaps. Equal bars give \u22121 (a metronome: regular alternation of effort and rest); gaps as variable as random arrivals give about 0; a few long gaps between clusters of short ones push B towards +1.")),
+              tags$div(tags$div(class = "es-h", "3 \u00b7 Spread: where the pulses fall"), plotlyOutput("p_org_parts", height = "230px"),
+                tags$p(class = "es-note", "Pulses counted in five equal parts of the session. Spread = normalised entropy of the counts: 1 when every part has the same number of pulses, lower when the pulses crowd into part of the session.")),
+              tags$div(tags$div(class = "es-h", "4 \u00b7 Evenness: how the TRIMP accumulated"), plotlyOutput("p_org_even", height = "230px"),
+                tags$p(class = "es-note", "Share of the TRIMP against share of the time. On the dotted diagonal every minute adds the same load; a curve that bends away means the load came in a part of the session. Evenness = normalised entropy of the TRIMP of each minute (1 = perfectly even)."))),
+            howto("TRIMP and these three readings answer different questions. Two sessions with the same TRIMP can be a regular circuit (B near \u22121, spread and evenness high) or a block of sets followed by a continuous run (pulses irregular and the load concentrated in the run). The readings describe; they do not say which organisation is better."))),
         card(fill = FALSE, card_header("Load, response and recovery of each set: did nominally repeated sets cost more?"),
           tags$p("Each set is a perturbation. Cardiac cost: mean HR above the baseline from the start of the set to 60 s after it. Return level: HR above baseline at the end of the following rest. The cost index compares each repetition with the first repetition of the same exercise. The magenta line marks, retrospectively, the first repetition that reaches +0.20 (20% of a typical first-round set) and from which the median of the remaining repetitions also stays at or above +0.20; single later sets may fall below it. These readings use HR only and assume each repetition had the same external load (mass, repetitions, tempo), which the file does not record."),
           plotlyOutput("p_reps", height = "420px"),
@@ -370,19 +427,6 @@ ui <- page_navbar(
         conditionalPanel("input.systems_s",
           card(fill = FALSE, card_header("Fixed windows at one tolerance for every session"), plotlyOutput("p_cmp_ses", height = "460px"), tableOutput("t_cmp_ses_sys"))),
         card(fill = FALSE, card_header("Heart rate of each session"), plotlyOutput("p_cmp_ses_hr", height = "300px"))))),
-  nav_panel("Tutorial",
-    card(fill = FALSE, card_header("Keep the values, change the order"),
-      tags$p("The five series below contain exactly the same 181 values, so their mean, SD, extremes and histogram are identical. Choose two, guess which repeats its local patterns more, then reveal the readings. Move the template (black diamonds) to see how SampEn counts: its first two values match wherever two successive values lie within the tolerance of them (light marks); the matches whose next value also agrees with the template's third (dark marks) survive."),
-      layout_columns(col_widths = c(3, 9),
-        tags$div(
-          selectInput("ord_a", "First series", choices = setNames(names(ORDER_LAB), ORDER_LAB), selected = "B", selectize = FALSE),
-          selectInput("ord_b", "Second series", choices = setNames(names(ORDER_LAB), ORDER_LAB), selected = "D", selectize = FALSE),
-          sliderInput("ord_i", "Template starts at sample", min = 1, max = ORDER_N - 2, value = 60, step = 1),
-          checkboxInput("ord_show", "Reveal the readings", FALSE),
-          uiOutput("ord_table")),
-        plotlyOutput("p_order", height = "430px")),
-      tags$p(class = "es-note", "Tolerance ±1.2 units (0.2 SD) for every series, because the values are the same. Similar continuation = exp(−SampEn). DFA α1 over boxes of 4–16 samples.")),
-    guide_view()),
   footer = tags$div(class = "es-footer",
     tags$div(sprintf("ExerciseSignal %s - research use; the interpretations have not been validated against outcomes.", ES_SIGNAL_VERSION)),
     tags$div(FUNDING_TEXT))
@@ -393,65 +437,23 @@ ui <- page_navbar(
 # ---------------------------------------------------------------------------
 server <- function(input, output, session) {
   store <- reactiveValues(tdata = BOOT$data, tres = BOOT$res, sdata = SES_DATA, kG = TASKS$G, kR = TASKS$R, kT = TASKS$T)
-  observeEvent(input$lesson_session, {
-    available <- names(store$sdata)
-    target <- available[startsWith(available, "Case 2")]
-    if (length(target)) updateSelectInput(session, "ses", selected = target[1])
-    nav_select("view", "Sessions", session = session)
-  })
-  observeEvent(input$lesson_test, {
-    if ("Test 10" %in% names(store$tdata)) updateSelectInput(session, "test", selected = "Test 10")
-    nav_select("view", "Tests", session = session)
-  })
-  observeEvent(input$lesson_order, nav_select("view", "Tutorial", session = session))
-  observeEvent(input$lesson_tasks, { updateSelectInput(session, "tfam", selected = "Squat"); nav_select("view", "Tasks", session = session) })
-  observeEvent(input$lesson_sets, { t <- names(store$sdata)[startsWith(names(store$sdata), "Case 1")]
-    if (length(t)) updateSelectInput(session, "ses", selected = t[1]); nav_select("view", "Sessions", session = session) })
+  # Worked cases of the Tutorial: open the page, the sub-tab and the selection, with the systems view on
+  pend <- reactiveValues(tvar = NULL, tper = NULL, tmeas = NULL)
+  observeEvent(input$case_test, { updateSelectInput(session, "test", selected = "Test 10"); update_switch("systems_t", value = TRUE)
+    nav_select("view", "Tests", session = session); nav_select("tests_tab", "One test", session = session) })
+  observeEvent(input$case_squat, { pend$tmeas <- "desat_soleus"; updateSelectInput(session, "tfam", selected = "Squat"); update_switch("systems_k", value = TRUE)
+    nav_select("view", "Tasks", session = session); nav_select("tasks_tab", "Compare variations", session = session) })
+  observeEvent(input$case_run, { pend$tvar <- "Treadmill"; pend$tper <- "P14"; updateSelectInput(session, "tfam", selected = "Running"); update_switch("systems_k", value = TRUE)
+    nav_select("view", "Tasks", session = session); nav_select("tasks_tab", "One bout", session = session) })
+  observeEvent(input$case_course, { pend$tvar <- "Treadmill"; updateSelectInput(session, "tfam", selected = "Running"); update_switch("systems_k", value = TRUE)
+    nav_select("view", "Tasks", session = session); nav_select("tasks_tab", "Compare variations", session = session) })
+  observeEvent(input$case_trimp, { updateSelectInput(session, "ses", selected = names(store$sdata)[startsWith(names(store$sdata), "Case 2")][1]); update_switch("systems_s", value = TRUE)
+    nav_select("view", "Sessions", session = session); nav_select("ses_tab", "One session", session = session) })
+  observeEvent(input$case_sets, { updateSelectInput(session, "ses", selected = names(store$sdata)[startsWith(names(store$sdata), "Case 1")][1])
+    nav_select("view", "Sessions", session = session); nav_select("ses_tab", "One session", session = session) })
   cxc <- new.env(parent = emptyenv())
-  KIND <- reactive(input$kind %||% "Tests")
-  items <- function(k) if (k == "Tests") names(store$tdata) else if (k == "Tasks") (if (is.null(store$kT)) character(0) else sort(unique(store$kT$family))) else names(store$sdata)
-  observe({ ch <- items(KIND()); updateSelectInput(session, "pick", choices = ch, selected = if (isTRUE(isolate(input$pick) %in% ch)) isolate(input$pick) else ch[1]) })
   observe(updateSelectInput(session, "test", choices = names(store$tdata), selected = if (isTRUE(isolate(input$test) %in% names(store$tdata))) isolate(input$test) else names(store$tdata)[1]))
   observe(updateSelectInput(session, "ses", choices = names(store$sdata), selected = if (isTRUE(isolate(input$ses) %in% names(store$sdata))) isolate(input$ses) else names(store$sdata)[1]))
-  output$kind_note <- renderUI(tags$p(class = "es-note", if (KIND() == "Tests") "Incremental tests with power: the response is read against the load, then what the load does not explain."
-                                      else if (KIND() == "Tasks") "Exercise tasks: short bouts of the variations of an exercise family; how the response is shared between heart and muscles, when the difference between muscles appears, and how people differ."
-                                      else "Exercise sessions: internal load and its organisation, set by set responses and recovery, and windows of comparable phases."))
-  output$db_note <- renderUI(if (!length(items(KIND()))) tags$p(class = "es-note", NO_DB) else tags$p(class = "es-note", if (KIND() == "Tests") sprintf("Project database: %d incremental cycling tests.", length(TEST_DATA)) else if (KIND() == "Tasks") sprintf("%d bouts of %d people in six exercise families.", length(TASKS$R), length(unique(TASKS$T$person))) else sprintf("%d real exercise sessions.", length(SES_DATA))))
-  output$csv_note <- renderUI(tags$div(class = "es-note mt-2", if (KIND() == "Tests")
-    "Required: time_s and power_w (W). Optional: hr_bpm, smo2_pct, srpe and rr_ms (beat-to-beat intervals, one row per beat)."
-    else if (KIND() == "Tasks") "Add task files on the Tasks page (Add task files)."
-    else "Required: time_s and at least one of hr_bpm, rr_ms or smo2_*. Optional: phase (baseline, exercise names, rest, recovery), segment_id and thb_*. Without a phase column, baseline, bouts of exercise and recovery are found from heart rate."))
-  observeEvent(input$open, { req(input$pick)
-    if (KIND() == "Tests") { updateSelectInput(session, "test", selected = input$pick); nav_select("view", "Tests", session = session) }
-    else if (KIND() == "Tasks") { updateSelectInput(session, "tfam", selected = input$pick); nav_select("view", "Tasks", session = session) }
-    else { updateSelectInput(session, "ses", selected = input$pick); nav_select("view", "Sessions", session = session) } })
-  observeEvent(input$analyse, {
-    req(input$csv); nm0 <- trimws(input$up_name); if (!nzchar(nm0)) nm0 <- "My record"; files <- input$csv; added <- character(0)
-    withProgress(message = "Analysing", value = 0, for (i in seq_len(nrow(files))) {
-      incProgress(1 / nrow(files), detail = files$name[i])
-      raw <- tryCatch(read.csv(files$datapath[i], check.names = FALSE), error = function(e) NULL)
-      if (is.null(raw)) { showNotification(paste("Could not read", files$name[i]), type = "error"); next }
-      nm <- make.unique(c(items(KIND()), paste(nm0, "-", sub("\\.csv$", "", files$name[i]))))[length(items(KIND())) + 1]
-      ok <- tryCatch({ if (KIND() == "Tests") { df <- read_session(raw); store$tdata[[nm]] <- df; store$tres[[nm]] <- analyse_session(df, test = FALSE) }
-                       else store$sdata[[nm]] <- read_phase_session(raw, nm); TRUE },
-                     error = function(e) { showNotification(paste(files$name[i], ":", conditionMessage(e)), type = "error"); FALSE })
-      if (ok) added <- c(added, nm) })
-    if (length(added)) { if (KIND() == "Tests") { updateSelectInput(session, "test", choices = names(store$tdata), selected = added[1]); nav_select("view", "Tests", session = session) }
-      else { updateSelectInput(session, "ses", choices = names(store$sdata), selected = added[1]); nav_select("view", "Sessions", session = session) }
-      showNotification(sprintf("Added %d file(s).", length(added)), type = "message") }
-  })
-  output$template <- downloadHandler(function() if (KIND() == "Tests") "exercisesignal_test_template.csv" else "exercisesignal_session_template.csv", function(file) {
-    if (KIND() == "Tests") { d <- sim_session(list(), 1)[1:600, ]; d <- d[, intersect(c("time_s", "power_w", "hr_bpm", "smo2_pct"), names(d))] }
-    else { t <- 1:900; ph <- c(rep("baseline", 300), rep(c(rep("squat", 30), rep("rest", 90)), 3), rep("recovery", 240))
-      d <- data.frame(time_s = t, phase = ph, hr_bpm = round(70 + 50 * (ph == "squat") + rnorm(900, 0, 2)), rr_ms = NA, smo2_sensor1_pct = round(60 - 20 * (ph == "squat") + rnorm(900), 1)); d$rr_ms <- round(60000 / d$hr_bpm) }
-    write.csv(d, file, row.names = FALSE, na = "") })
-  # Data: preview of the record chosen in the database
-  PREV <- reactive({ req(input$pick); k <- KIND(); validate(need(input$pick %in% items(k), NO_DB)); list(k = k, nm = input$pick) })
-  output$preview_title <- renderText({ p <- PREV(); paste(p$nm, if (p$k == "Tests") "(shaded: work found from power)" else if (p$k == "Tasks") "(HR rise by variation; one line per person)" else "(shaded: exercise blocks)") })
-  output$p_preview <- renderPlotly({ p <- PREV(); if (p$k == "Tests") plot_signals(store$tdata[[p$nm]], store$tres[[p$nm]]$seg) else if (p$k == "Tasks") plot_task_family(store$kT[store$kT$family == p$nm, ], "hr_rise", "HR rise (bpm)") else plot_phase(store$sdata[[p$nm]]) })
-  output$t_blocks <- renderDT({ p <- PREV(); if (p$k == "Sessions") return(dt_plain(phase_blocks_table(store$sdata[[p$nm]]), page = TRUE))
-    if (p$k == "Tasks") { T <- store$kT[store$kT$family == p$nm, ]; return(dt_plain(data.frame(Variation = gsub("_", " ", names(table(T$variation))), Bouts = as.integer(table(T$variation)), check.names = FALSE))) }
-    b <- store$tres[[p$nm]]$traditional$bouts; dt_plain(data.frame(Bout = b$bout, `Work (s)` = b$work_s, `Power (W)` = paste(b$mean_power, "±", b$sd_power), `HR (bpm)` = paste(b$mean_hr, "±", b$sd_hr), `Peak HR` = b$peak_hr, check.names = FALSE)) })
 
   # Tests
   TT <- reactive({ validate(need(length(store$tdata) > 0, NO_DB), need(input$test %in% names(store$tdata), "Choose a test")); input$test })
@@ -461,7 +463,7 @@ server <- function(input, output, session) {
   output$quality <- renderUI(quality_strip(D(), A()))
   output$readings <- renderUI(rows_html(two_readings(A(), if (SYS()) CX() else NULL), SYS()))
   output$takeaways <- renderUI({ k <- session_takeaways(D(), A(), if (SYS()) CX() else NULL)
-    box <- function(t, href, body) tags$a(class = "es-take", href = href, tags$div(class = "es-take-t", t), body); off <- tags$p(class = "es-note", "Switch on the complexity layer to answer it.")
+    box <- function(t, href, body) tags$a(class = "es-take", href = href, tags$div(class = "es-take-t", t), body); off <- tags$p(class = "es-note", "Switch on the systems view to answer it.")
     tagList(tags$div(class = "es-takes", box("1 · What magnitude was reached?", "#sec-timeline", tags$ul(lapply(k$mag, tags$li))),
       box("2 · Did the response follow the load?", "#sec-recovery", if (SYS()) tags$ul(lapply(head(k$fol, 3), tags$li)) else off),
       box("3 · What does the load not explain?", "#sec-dynamics", if (SYS()) tags$ul(lapply(head(k$ord, 4), tags$li)) else off)),
@@ -479,27 +481,22 @@ server <- function(input, output, session) {
   output$test_trimp <- renderUI({ L <- test_load(D(), input$sex_t %||% "men"); f <- function(x, d = 0) if (is.finite(x)) formatC(x, format = "f", digits = d) else "n/a"
     if (is.null(L)) return(tags$p("Heart rate is needed.")); tags$p(sprintf("TRIMP %s units over %s min of exercise (%s per minute), from %s bpm at rest to %s bpm at the peak of the test (weighting for %s). In an exhaustive test the peak approximates maximal HR, so this value can anchor the TRIMP of the person's sessions.",
       f(L$trimp), f(L$duration_min, 1), f(L$trimp_min, 2), f(L$hr_rest), f(L$hr_max), L$sex)) })
-  HAS_XLSX <- requireNamespace("writexl", quietly = TRUE)   # absent in some browser (WebAssembly) builds: the export falls back to CSV
-  output$xlsx <- downloadHandler(function() paste0("exercisesignal_", gsub("[^A-Za-z0-9]+", "_", TT()), if (HAS_XLSX) ".xlsx" else "_conventional.csv"), function(file) { a <- A(); cx <- CX()
-    if (!HAS_XLSX) return(utils::write.csv(a$traditional$session, file, row.names = FALSE))
-    writexl::write_xlsx(list(conventional = a$traditional$session, response_to_load = a$summary, recovery = a$kinetics, residual_whole_stretch = cx$profile,
-      coupling_dcca = cx$coupling$dcca %||% data.frame(), samples = cbind(D(), a$seg, hr_predicted = a$model_hr$fitted %||% NA, smo2_predicted = a$model_smo2$fitted %||% NA)), file) })
   # Compare tests
   CT <- reactive({ s <- intersect(input$cmp_tests, names(store$tdata)); validate(need(length(s) >= 2, "Choose at least two tests.")); s })
   hr_stretch <- function(l) cx_series(store$tdata[[l]], store$tres[[l]])$HR
   common_tol <- function(ls) { v <- vapply(ls, function(l) { x <- hr_stretch(l); if (length(x) >= ES_CX_RULES$min_n) sd(x) else NA_real_ }, numeric(1)); if (any(is.finite(v))) 0.2 * median(v, na.rm = TRUE) else NA_real_ }
   cont_at <- function(l, tol) { x <- hr_stretch(l); if (!is.finite(tol) || length(x) < ES_CX_RULES$min_n) return(sampen_report(numeric(0), 1)); sampen_report(x, tol) }
   output$cmp_test_body <- renderUI({ s <- CT()
-    if (length(s) == 2) return(tagList(card(fill = FALSE, card_header("Conventional summary and complexity layer, side by side"), tableOutput("t_cmp"))))
+    if (length(s) == 2) return(tagList(card(fill = FALSE, card_header("Conventional summary and systems view, side by side"), tableOutput("t_cmp"))))
     card(fill = FALSE, card_header("Indicators by test"), tableOutput("t_long"), uiOutput("t_long_note")) })
   output$t_cmp <- renderTable({ s <- CT(); req(length(s) == 2); a <- store$tres[[s[1]]]; b <- store$tres[[s[2]]]; tab <- compare_table(a, b, "First", "Second")
-    tab$View[tab$View == "Response to load"] <- "Complexity layer: response to power"
+    tab$View[tab$View == "Response to load"] <- "Systems view: response to power"
     if (SYS()) { ca <- complexity_summary(cx_for(s[1])); cb <- complexity_summary(cx_for(s[2])); ks <- c("hr_dfa_a1", "smo2_dfa_a1", "rho_res_32")
       tol <- common_tol(s); qa <- cont_at(s[1], tol); qb <- cont_at(s[2], tol)
       pc <- function(q) if (is.finite(q$continuation)) sprintf("%.0f%% (%s of %s)", 100 * q$continuation, q$A, q$B) else "n/a"
-      tab <- rbind(tab, data.frame(View = "Complexity layer: beyond the load", Measure = sprintf("HR residual, similar continuation at ±%.2f bpm", tol), First = pc(qa), Second = pc(qb),
+      tab <- rbind(tab, data.frame(View = "Systems view: beyond the load", Measure = sprintf("HR residual, similar continuation at ±%.2f bpm", tol), First = pc(qa), Second = pc(qb),
         `Second minus first` = if (is.finite(qa$continuation) && is.finite(qb$continuation)) sprintf("%+.0f points", 100 * (qb$continuation - qa$continuation)) else "n/a", check.names = FALSE),
-        data.frame(View = "Complexity layer: beyond the load", Measure = long_ind(load_lab(a))$label[match(ks, LONG_IND$key)], First = fmt(unlist(ca[ks]), 2), Second = fmt(unlist(cb[ks]), 2),
+        data.frame(View = "Systems view: beyond the load", Measure = long_ind(load_lab(a))$label[match(ks, LONG_IND$key)], First = fmt(unlist(ca[ks]), 2), Second = fmt(unlist(cb[ks]), 2),
           `Second minus first` = fmt(unlist(cb[ks]) - unlist(ca[ks]), 2), check.names = FALSE)) }
     tab[!(tab$First == "n/a" & tab$Second == "n/a"), ] }, striped = TRUE, hover = TRUE, spacing = "xs", width = "100%")
   LONG <- reactive({ s <- CT(); L <- do.call(rbind, lapply(s, function(l) session_row(store$tres[[l]], if (SYS()) cx_for(l) else NULL, hr_zones(store$tdata[[l]], store$tres[[l]]$seg, max(store$tdata[[l]]$hr_bpm, na.rm = TRUE)))))
@@ -515,6 +512,15 @@ server <- function(input, output, session) {
   SA <- reactive({ a <- analyse_phase_session(SD_()); a$load <- session_load(SD_(), HRMAX(), input$sex_s %||% "men"); a$rep <- phase_repetitions(SD_()); a$point <- cost_point(a$rep); a$point_ctx <- cost_context(SD_(), a$rep, a$point); a })
   output$p_reps <- renderPlotly(plot_repetitions(SA()$rep, SA()$point))
   output$p_load <- renderPlotly(plot_load(SD_(), SA()$load))
+  output$p_org_pulses <- renderPlotly(plot_org_pulses(SD_(), SA()$load))
+  output$p_org_gaps <- renderPlotly(plot_org_intervals(SA()$load))
+  output$p_org_parts <- renderPlotly(plot_org_parts(SA()$load))
+  output$p_org_even <- renderPlotly(plot_org_even(SA()$load))
+  output$org_values <- renderUI({ L <- SA()$load; if (is.null(L)) return(tags$p("No heart rate in this session.")); f <- function(x, d) if (is.finite(x)) formatC(x, format = "f", digits = d) else "n/a"
+    tags$div(class = "es-org", tags$div(tags$b(f(L$pulses_10min, 1)), sprintf("load pulses per 10 min (%d pulses)", L$n_pulses)),
+      tags$div(tags$b(f(L$burstiness, 2)), paste("burstiness:", comment_burst(L$burstiness))),
+      tags$div(tags$b(f(L$spread, 2)), paste("spread:", if (nzchar(comment_spread(L$spread))) comment_spread(L$spread) else "too few pulses")),
+      tags$div(tags$b(f(L$evenness, 2)), paste("evenness:", comment_even(L$evenness)))) })
   output$rep_table <- renderUI(rep_table_html(SA()$rep))
   output$ses_note <- renderUI(tags$p(class = "es-note", SES_NOTE[SS()] %|na|% "Uploaded session.", if (isTRUE(attr(SD_(), "auto_periods"))) " Periods (baseline, bouts, rests, recovery) were found from heart rate because the file has no phase column; check them in the plot." else "", " Signals at 1 Hz. RR is given once per second in these files, so RR-based readings are approximations of beat-to-beat analysis.",
     if (has_sig(SD_()$rr_ms)) sprintf(" %.1f%% of RR samples were more than 20%% from the running median and were interpolated.", 100 * (attr(SD_(), "rr_corrected") %||% 0))))
@@ -526,12 +532,15 @@ server <- function(input, output, session) {
     R <- do.call(rbind, lapply(s, function(l) { x <- phase_systems(store$sdata[[l]], tol); if (is.null(x)) NULL else cbind(case = sub(" ·.*$", "", l), x) })); attr(R, "tol") <- tol; R })
   output$cmp_ses_note <- renderUI(tags$div(class = "es-why mb-2", tags$b("Comparability: "), "each session is a different person and the content differs (resistance circuit against concurrent sessions). Compare windows of the same kind (baseline, end of the resistance part, end of the run, recovery); the tolerance is the same for every session."))
   output$t_cmp_ses_conv <- renderTable({ s <- CS(); f <- function(x, d = 0) if (length(x) && is.finite(x)) formatC(x, format = "f", digits = d) else NA_character_
-    C <- lapply(s, function(l) { c0 <- phase_conventional(store$sdata[[l]]); L <- session_load(store$sdata[[l]], HRMAX(), input$sex_s %||% "men"); c(c0, if (!is.null(L)) L[c("trimp", "pulses_10min", "burstiness", "spread")]) })
+    C <- lapply(s, function(l) { c0 <- phase_conventional(store$sdata[[l]]); L <- session_load(store$sdata[[l]], HRMAX(), input$sex_s %||% "men"); c(c0, if (!is.null(L)) L[c("trimp", "pulses_10min", "burstiness", "spread", "evenness")]) })
     m <- list("Duration (min)" = function(c) f(c$duration_min, 1), "Exercise time (min)" = function(c) f(c$ex_min, 1), "HR at baseline (bpm)" = function(c) f(c$hr_base),
               "HR in exercise, mean (bpm)" = function(c) f(c$hr_ex), "HR peak (bpm)" = function(c) f(c$hr_peak), "HR drop 60 s after the last exercise (bpm)" = function(c) f(c$hrr60),
               "RMSSD baseline / recovery (ms, 1 Hz RR)" = function(c) if (is.finite(c$rmssd_base %||% NA)) paste(f(c$rmssd_base), "/", f(c$rmssd_rec)) else NA_character_,
               "TRIMP (session peak as HRmax unless entered)" = function(c) f(c$trimp, 0),
-              "Load pulses per 10 min · burstiness · spread" = function(c) if (is.finite(c$pulses_10min %||% NA)) paste(f(c$pulses_10min, 1), "·", f(c$burstiness, 2), "·", f(c$spread, 2)) else NA_character_,
+              "Load pulses per 10 min" = function(c) f(c$pulses_10min, 1),
+              "Burstiness of the gaps between pulses (\u22121 regular, 0 random, +1 clustered)" = function(c) f(c$burstiness, 2),
+              "Spread of the pulses over five parts (0\u20131)" = function(c) f(c$spread, 2),
+              "Evenness of the TRIMP over the minutes (0\u20131)" = function(c) f(c$evenness, 2),
               "SmO2 minimum, sensor 1 / sensor 2 (%)" = function(c) if (length(c$smo2)) paste(vapply(c$smo2, function(v) f(v$min, 1), ""), collapse = " / ") else NA_character_)
     d <- data.frame(Measure = names(m), sapply(C, function(c) vapply(m, function(g) g(c) %||% NA_character_, "")), check.names = FALSE); names(d)[-1] <- s
     d[rowSums(!is.na(d[, -1, drop = FALSE])) > 0, ] }, striped = TRUE, hover = TRUE, spacing = "xs", width = "100%", na = "not recorded")
@@ -555,37 +564,40 @@ server <- function(input, output, session) {
   # Tasks
   observe({ T <- store$kT; ch <- if (is.null(T)) character(0) else sort(unique(T$family)); updateSelectInput(session, "tfam", choices = ch, selected = if (isTRUE(isolate(input$tfam) %in% ch)) isolate(input$tfam) else ch[1]) })
   SYSK <- reactive(isTRUE(input$systems_k))
-  TF <- reactive({ validate(need(!is.null(store$kT), "No task files found.")); req(input$tfam); store$kT[store$kT$family == input$tfam, ] })
-  observe({ T <- TF(); v <- sort(unique(T$variation)); updateSelectInput(session, "tvar", choices = setNames(v, gsub("_", " ", v)), selected = if (isTRUE(isolate(input$tvar) %in% v)) isolate(input$tvar) else v[1])
-    p <- sort(unique(T$person)); updateSelectInput(session, "tper", choices = p, selected = if (isTRUE(isolate(input$tper) %in% p)) isolate(input$tper) else p[1])
-    m <- task_measures(T, SYSK()); updateSelectInput(session, "tmeas", choices = m, selected = if (isTRUE(isolate(input$tmeas) %in% m)) isolate(input$tmeas) else m[1]) })
+  # TRIMP of every bout depends on the weighting chosen; the HR reserve comes from each person's own bouts (task_trimp)
+  KT <- reactive({ validate(need(!is.null(store$kT), "No task files found.")); cbind(store$kT, task_trimp(store$kG, store$kT, input$sex_k %||% "men")) })
+  TF <- reactive({ req(input$tfam); KT()[KT()$family == input$tfam, ] })
+  pick <- function(pref, ch, cur) if (!is.null(pref) && pref %in% ch) pref else if (isTRUE(cur %in% ch)) cur else ch[1]
+  observe({ T <- TF(); v <- sort(unique(T$variation)); updateSelectInput(session, "tvar", choices = setNames(v, gsub("_", " ", v)), selected = pick(isolate(pend$tvar), v, isolate(input$tvar)))
+    p <- sort(unique(T$person)); updateSelectInput(session, "tper", choices = p, selected = pick(isolate(pend$tper), p, isolate(input$tper)))
+    m <- task_measures(T, SYSK()); updateSelectInput(session, "tmeas", choices = m, selected = pick(isolate(pend$tmeas), m, isolate(input$tmeas)))
+    if (isTRUE(isolate(pend$tvar) %in% v)) pend$tvar <- NULL; if (isTRUE(isolate(pend$tper) %in% p)) pend$tper <- NULL; if (isTRUE(isolate(pend$tmeas) %in% m)) pend$tmeas <- NULL })
   TK <- reactive({ req(input$tvar, input$tper); i <- which(vapply(store$kR, function(r) identical(r$family, input$tfam) && identical(r$variation, input$tvar) && identical(r$person, input$tper), TRUE))
     validate(need(length(i) == 1, "This person has no file for this variation.")); i })
-  output$task_rows <- renderUI(rows_html(task_rows_ui(store$kR[[TK()]]), SYSK()))
-  output$p_task <- renderPlotly(plot_task_bout(store$kG[[TK()]]))
+  output$task_rows <- renderUI({ i <- TK(); k <- KT()[i, c("trimp", "hrr_rest", "hrr_max", "hrr_peak_pct")]; rows_html(task_rows_ui(store$kR[[i]], as.list(k), input$sex_k %||% "men"), SYSK()) })
+  output$p_task <- renderPlotly(plot_task_bout(store$kG[[TK()]], store$kR[[TK()]], half = SYSK()))
   MEAS <- reactive({ m <- task_measures(TF(), SYSK()); req(input$tmeas %in% m); list(key = input$tmeas, lab = names(m)[m == input$tmeas]) })
   output$p_task_fam <- renderPlotly({ M <- MEAS(); plot_task_family(TF(), M$key, M$lab) })
   CON <- reactive(task_concordance(TF(), MEAS()$key))
-  output$task_w <- renderUI({ k <- CON(); tags$p(sprintf("First choice: %s, largest in %d of %d people with data. Kendall's W for the order of all variations = %s, on the %d people with every variation (%s). All first choices: %s.",
-    gsub("_", " ", names(k$top)[which.max(k$top)]), max(k$top), sum(k$top), if (is.finite(k$W)) sprintf("%.2f", k$W) else "n/a", k$n, comment_w(k$W),
-    paste(sprintf("%s %d", gsub("_", " ", names(k$top)), as.integer(k$top))[k$top > 0], collapse = ", ")), tags$span(class = "es-note", " People can agree on the first choice and disagree on the rest. W describes agreement between these people in one bout per variation; it is not a test, and how far the order would repeat on another day is unknown.")) })
+  output$task_w <- renderUI({ k <- CON(); tags$div(
+    tags$div(class = "es-org", tags$div(tags$b(gsub("_", " ", names(k$top)[which.max(k$top)])), "first choice"), tags$div(tags$b(sprintf("%d of %d", max(k$top), sum(k$top))), "people for whom it was largest"),
+      tags$div(tags$b(if (is.finite(k$W)) sprintf("%.2f", k$W) else "n/a"), sprintf("Kendall's W, %d people with every variation", k$n)), tags$div(tags$b(comment_w(k$W)), "agreement on the whole order")),
+    tags$p(class = "es-note", sprintf("Measure: %s. All first choices: %s. People can agree on the first choice and disagree on the rest. W describes agreement between these people in one bout per variation; it is not a statistical test.", MEAS()$lab,
+      paste(sprintf("%s %d", gsub("_", " ", names(k$top)), as.integer(k$top))[k$top > 0], collapse = ", ")))) })
   output$p_task_rank <- renderPlotly(plot_task_ranks(CON(), MEAS()$lab))
   KC <- reactive({ req(input$tvar); i <- which(vapply(store$kR, function(r) identical(r$family, input$tfam) && identical(r$variation, input$tvar), TRUE)); task_site_course(store$kG[i]) })
-  output$task_course_txt <- renderUI({ k <- KC(); if (is.null(k)) return(tags$p("Not available for this variation (two muscle pairs and bouts long enough for two separate windows are needed)."))
+  output$task_course_txt <- renderUI({ k <- KC(); if (is.null(k)) return(tags$p("Not available for this variation: two muscle pairs and bouts long enough for two separate windows are needed (choose another variation above)."))
     f <- function(x) if (is.finite(x)) sprintf("%.1f", x) else "n/a"
-    tags$p(sprintf("%s minus %s, median of %d of %d people with valid data: %s pp early, %s pp late (median change within people %s pp; first minus second higher late than early in %d of %d).",
-                   k$site_a, k$site_b, k$n_valid, k$n, f(k$med_early), f(k$med_late), f(k$med_change), k$n_up, k$n_valid)) })
+    tags$div(class = "es-org", tags$div(tags$b(paste(gsub("_", " ", input$tvar))), sprintf("%d of %d people with valid data", k$n_valid, k$n)),
+      tags$div(tags$b(paste(f(k$med_early), "\u2192", f(k$med_late), "pp")), sprintf("%s minus %s, median of the people, early \u2192 late", k$site_a, k$site_b)),
+      tags$div(tags$b(paste(f(k$med_change), "pp")), "median change within people"),
+      tags$div(tags$b(sprintf("%d of %d", k$n_up, k$n_valid)), "people in whom the difference rose (first muscle relatively more desaturated late)")) })
   output$p_task_course <- renderPlotly(plot_task_course(KC()))
   output$t_task_fam <- renderTable({ T <- TF(); m <- task_measures(T, SYSK()); v <- sort(unique(T$variation))
     d <- data.frame(Variation = gsub("_", " ", v), Bouts = vapply(v, function(x) sum(T$variation == x), 0L), check.names = FALSE)
-    for (k in seq_along(m)) d[[names(m)[k]]] <- vapply(v, function(x) { y <- T[[m[k]]][T$variation == x]; if (any(is.finite(y))) formatC(stats::median(y, na.rm = TRUE), format = "f", digits = if (m[k] == "local_spread") 2 else 0) else "–" }, "")
+    dig <- c(local_spread = 2, coord_pr = 1, trimp = 1)
+    for (k in seq_along(m)) d[[names(m)[k]]] <- vapply(v, function(x) { y <- T[[m[k]]][T$variation == x]; if (any(is.finite(y))) formatC(stats::median(y, na.rm = TRUE), format = "f", digits = if (m[k] %in% names(dig)) dig[[m[k]]] else 0) else "\u2013" }, "")
     d }, striped = TRUE, hover = TRUE, spacing = "xs", width = "100%")
-  observeEvent(input$tcsv, { f <- input$tcsv; added <- 0
-    for (i in seq_len(nrow(f))) { ok <- tryCatch({ tmp <- file.path(tempdir(), f$name[i]); file.copy(f$datapath[i], tmp, overwrite = TRUE); g <- task_grid(task_read(tmp)); r <- task_readings(g)
-        store$kG <- c(store$kG, list(g)); store$kR <- c(store$kR, list(r)); TRUE }, error = function(e) { showNotification(paste(f$name[i], ":", conditionMessage(e)), type = "error"); FALSE })
-      if (ok) added <- added + 1 }
-    if (added) { store$kT <- task_table(store$kR); showNotification(sprintf("Added %d task file(s).", added), type = "message") } })
-  output$task_up_note <- renderUI(tags$p(class = "es-note", sprintf("%d bouts available.", length(store$kR))))
 
   # Guide: keep the values, change the order
   output$p_order <- renderPlotly({

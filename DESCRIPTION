@@ -19,7 +19,6 @@ Imports:
     bslib (>= 0.6.1),
     plotly (>= 4.10.4),
     DT (>= 0.31),
-    writexl,
     stats,
     tools,
     utils

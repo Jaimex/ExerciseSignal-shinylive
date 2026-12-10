@@ -14,6 +14,7 @@
 \alias{bp_dist}
 \alias{build_warehouse}
 \alias{burstiness}
+\alias{cap1}
 \alias{CASE_CHOICES}
 \alias{case_data}
 \alias{case_session}
@@ -24,6 +25,7 @@
 \alias{comment_asym}
 \alias{comment_burst}
 \alias{comment_cont}
+\alias{comment_coord}
 \alias{comment_cost}
 \alias{comment_dfa}
 \alias{comment_end}
@@ -31,6 +33,7 @@
 \alias{comment_fd}
 \alias{comment_spread}
 \alias{comment_spread_local}
+\alias{comment_timing}
 \alias{comment_w}
 \alias{comment_xse}
 \alias{comparable_history}
@@ -110,6 +113,7 @@
 \alias{order_matches}
 \alias{ORDER_N}
 \alias{order_series}
+\alias{org_layout}
 \alias{pacing_structure}
 \alias{PAL}
 \alias{param_surrogate}
@@ -125,6 +129,10 @@
 \alias{phase_windows}
 \alias{plot_dcca}
 \alias{plot_dynamics}
+\alias{plot_org_even}
+\alias{plot_org_intervals}
+\alias{plot_org_parts}
+\alias{plot_org_pulses}
 \alias{plot_signals}
 \alias{plot_task_bout}
 \alias{plot_task_course}
@@ -184,6 +192,7 @@
 \alias{task_site_course}
 \alias{task_table}
 \alias{task_trim}
+\alias{task_trimp}
 \alias{task_valid}
 \alias{temporal_flag}
 \alias{temporal_information}
