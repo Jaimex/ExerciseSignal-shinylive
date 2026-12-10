@@ -28,7 +28,7 @@ cx_table_html <- function(p) {
     tags$td(class = "cxv", tags$div(class = "cxn", formatC(r$value, format = "f", digits = 2))) }
   tags$table(class = "cx-table",
     tags$thead(tags$tr(tags$th("Whole stretch"), lapply(sigs, function(s) tags$th(support(s))), tags$th("How to read"))),
-    tags$tbody(lapply(mets, function(mt) tags$tr(tags$td(class = "cxm", CX_LABELS[[mt]]), lapply(sigs, function(sg) cell(sg, mt)), tags$td(class = "cxr", CX_READ[[mt]])))))
+    tags$tbody(lapply(mets, function(mt) tags$tr(tags$td(class = "cxm", CX_LABELS[[mt]], info_i(paste("tests", mt))), lapply(sigs, function(sg) cell(sg, mt)), tags$td(class = "cxr", CX_READ[[mt]])))))
 }
 # Within-session dynamics: the external load on top, then the size and the organisation in time of the residuals, window by
 # window, on one time axis. Each line names its signal and scale; RR intervals (when present) are not load-adjusted.

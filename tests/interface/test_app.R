@@ -1,6 +1,7 @@
 # Headless Shiny test for ExerciseSignal 1.0.0 (demonstration with the project database): renders every server output for
 # every test, every task family (every measure, with and without the systems view), every session with and without the
-# systems view, comparisons of tests and sessions, the order demonstration and every worked case of the Tutorial; fails on
+# systems view, comparisons of tests and sessions, the order demonstration, the fixed TRIMP weighting and every worked case of
+# the Tutorial; fails on
 # any real error.
 # Run from the source folder: Rscript tests/interface/test_app.R
 suppressPackageStartupMessages({ library(shiny); pkgload::load_all(".", quiet = TRUE) })
@@ -22,10 +23,16 @@ testServer(app, {
   for (fa in sort(unique(store$kT$family))) { T <- store$kT[store$kT$family == fa, ]; v <- sort(unique(T$variation)); p <- sort(unique(T$person))
     session$setInputs(tfam = fa, tvar = v[1], tper = p[1], systems_k = TRUE)
     for (m in task_measures(KT()[KT()$family == fa, ])) { session$setInputs(tmeas = m); render_all(paste("task", fa, m)) }
-    stopifnot(grepl("Coordination", as.character(output$task_rows$html)), grepl("TRIMP", as.character(output$task_rows$html)))
+    stopifnot(grepl("independent courses", as.character(output$task_rows$html)), grepl("TRIMP", as.character(output$task_rows$html)), grepl("es-i", as.character(output$task_rows$html)))
     session$setInputs(tvar = v[length(v)], tper = p[length(p)], systems_k = FALSE, tmeas = "hr_rise"); render_all(paste("task", fa, "last, conventional"))
-    stopifnot(!grepl("Coordination", as.character(output$task_rows$html))) }
-  session$setInputs(sex_t = "women", sex_s = "women", sex_k = "women"); render_all("women")
+    stopifnot(!grepl("independent courses", as.character(output$task_rows$html))) }
+  # sex for the TRIMP weighting and maximal HR are fixed in the demonstration: sessions from sessions.csv, tests from the warm-up power
+  session$setInputs(ses = sn[1]); stopifnot(grepl("women", as.character(output$lock_s$html)))
+  session$setInputs(ses = sn[2]); stopifnot(grepl("weighting: men", as.character(output$lock_s$html)))
+  session$setInputs(test = "Test 11"); stopifnot(grepl("women", as.character(output$lock_t$html)))
+  session$setInputs(test = "Test 1"); stopifnot(grepl("weighting: men", as.character(output$lock_t$html)))
+  # tutorial link from the opening page
+  session$setInputs(go_tutorial = 1); render_all("go_tutorial")
   # worked cases of the Tutorial
   for (b in c("case_test", "case_squat", "case_run", "case_course", "case_trimp", "case_sets")) { do.call(session$setInputs, setNames(list(1), b)); render_all(b) }
 })

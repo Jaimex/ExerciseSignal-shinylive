@@ -85,7 +85,9 @@ task_row <- function(r) { s <- r$site
   out <- data.frame(family = r$family, person = r$person, variation = r$variation, dur_s = r$dur_s, hr_start = r$hr_start, hr_peak = r$hr_peak, hr_rise = r$hr_rise,
                     hr_t50 = r$hr_t50, hr_end_change = r$hr_end_change, local_spread = r$spread,
                     coord_pr = if (is.null(r$coord_pr)) NA_real_ else r$coord_pr, timing_spread = if (is.null(r$timing_spread)) NA_real_ else r$timing_spread, stringsAsFactors = FALSE)
-  for (k in seq_len(nrow(s))) { nm <- gsub(" ", "_", tolower(s$site[k])); out[[paste0("desat_", nm)]] <- s$desat[k]; out[[paste0("smo2end_", nm)]] <- s$end_change[k] }
+  for (k in seq_len(nrow(s))) { nm <- gsub(" ", "_", tolower(s$site[k])); out[[paste0("desat_", nm)]] <- s$desat[k]; out[[paste0("smo2end_", nm)]] <- s$end_change[k]
+    if (!is.null(s$t_half)) out[[paste0("thalf_", nm)]] <- s$t_half[k] }
+  out$max_jump <- if (!is.null(s$max_jump) && any(is.finite(s$max_jump))) max(s$max_jump, na.rm = TRUE) else NA_real_
   for (p in names(r$asym)) out[[paste0("asym_", tolower(p))]] <- r$asym[[p]]
   out }
 # Ranking of the variations of a family across people: Kendall's coefficient of concordance W (0 = every person ranks the

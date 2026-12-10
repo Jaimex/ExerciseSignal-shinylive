@@ -63,6 +63,7 @@
 \alias{es_decide}
 \alias{ES_EX_LABELS}
 \alias{ES_HR_ZONES}
+\alias{ES_INFO}
 \alias{ES_LOAD_LABELS}
 \alias{ES_LOAD_RULES}
 \alias{ES_METRICS}
@@ -90,6 +91,7 @@
 \alias{iaaft}
 \alias{ID_TO_CASE}
 \alias{ID_TO_LABEL}
+\alias{info_i}
 \alias{interpret_session}
 \alias{is_ramp}
 \alias{kendall_w}
@@ -168,6 +170,7 @@
 \alias{session_phase_kind}
 \alias{session_qc}
 \alias{session_row}
+\alias{session_sex}
 \alias{session_table}
 \alias{session_takeaways}
 \alias{SIG_UNIT}
@@ -198,6 +201,7 @@
 \alias{temporal_information}
 \alias{temporal_value}
 \alias{temporal_zone}
+\alias{test_sex}
 \alias{traditional_view}
 \alias{trend_phase}
 \alias{trimp_banister}

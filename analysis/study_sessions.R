@@ -37,14 +37,15 @@ CP <- do.call(rbind, lapply(names(D), function(k) { R <- phase_repetitions(D[[k]
 write.csv(REP, "results/studyS_repetitions.csv", row.names = FALSE); write.csv(CP, "results/studyS_costpoint.csv", row.names = FALSE)
 print(CP, digits = 3)
 # v1.0: internal load (Banister TRIMP; HR reserve from the baseline HR to the session's highest 5 s HR, because HRmax was not
-# measured in these sessions) and its organisation in time (load pulses, burstiness, spread, evenness of TRIMP)
-source("R/es_load.R")
+# measured in these sessions; weighting by the athlete's sex declared in sessions.csv) and its organisation in time (load
+# pulses, burstiness, spread, evenness of TRIMP)
+source("R/es_load.R"); SX <- setNames(vapply(fs, session_sex, ""), names(D))
 LD <- do.call(rbind, lapply(names(D), function(k) { d <- D[[k]]; rest <- mean(d$hr_bpm[tail(which(d$kind == "baseline"), 120)], na.rm = TRUE)
-  mx <- max(mean5(d$hr_bpm), na.rm = TRUE); L <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(d$time_s[d$kind != "baseline"]))
-  b <- attr(d, "blocks"); st <- b[b$kind == "exercise" & b$dur_s < 300, ]; L2 <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(st$t0), to = max(st$t1) + 60)
-  data.frame(case = as.integer(k), hr_rest = rest, hr_max = mx, duration_min = L$duration_min, trimp = L$trimp, trimp_min = L$trimp_min, n_pulses = L$n_pulses, pulses_10min = L$pulses_10min,
+  mx <- max(mean5(d$hr_bpm), na.rm = TRUE); L <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(d$time_s[d$kind != "baseline"]), sex = SX[[k]])
+  b <- attr(d, "blocks"); st <- b[b$kind == "exercise" & b$dur_s < 300, ]; L2 <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(st$t0), to = max(st$t1) + 60, sex = SX[[k]])
+  data.frame(case = as.integer(k), sex = SX[[k]], hr_rest = rest, hr_max = mx, duration_min = L$duration_min, trimp = L$trimp, trimp_min = L$trimp_min, n_pulses = L$n_pulses, pulses_10min = L$pulses_10min,
              burstiness = L$burstiness, spread = L$spread, evenness = L$evenness, res_trimp = L2$trimp, res_pulses = L2$n_pulses, res_burstiness = L2$burstiness) }))
 CUM <- do.call(rbind, lapply(names(D), function(k) { d <- D[[k]]; rest <- LD$hr_rest[LD$case == as.integer(k)]; mx <- LD$hr_max[LD$case == as.integer(k)]
-  L <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(d$time_s[d$kind != "baseline"]))
+  L <- load_organisation(d$hr_bpm, d$time_s, rest, mx, from = min(d$time_s[d$kind != "baseline"]), sex = SX[[k]])
   rbind(data.frame(case = as.integer(k), t_min = L$t / 60, cum = L$cum, pulse = FALSE), if (length(L$pulse_t)) data.frame(case = as.integer(k), t_min = L$pulse_t / 60, cum = approx(L$t, L$cum, L$pulse_t)$y, pulse = TRUE)) }))
 write.csv(LD, "results/studyS_load.csv", row.names = FALSE); write.csv(CUM, "results/studyS_load_cum.csv", row.names = FALSE); print(LD, digits = 3)

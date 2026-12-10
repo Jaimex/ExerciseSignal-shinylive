@@ -64,3 +64,11 @@ test_that("organisation of the load: evenness 1 for a constant HR, burstiness -1
   L <- load_organisation(hr, t, 60, 190); expect_lt(L$burstiness, -0.9); expect_gt(L$spread, 0.95)
   L2 <- load_organisation(rep(140, 1800), t, 60, 190); expect_equal(L2$evenness, 1, tolerance = 1e-6)
 })
+
+test_that("the TRIMP weighting follows the recorded sex of sessions and the warm-up power of tests", {
+  expect_equal(session_sex("S1_resistance.csv"), "women"); expect_equal(session_sex("S2_concurrent.csv"), "men"); expect_equal(session_sex("S3_concurrent.csv"), "women")
+  expect_equal(session_sex("unknown.csv"), "men")
+  mk <- function(w) data.frame(time_s = 0:599, power_w = c(rep(0, 180), rep(w, 180), seq(w, w + 200, length.out = 240)), phase = c(rep("rest", 180), rep("warm-up", 180), rep("ramp", 240)))
+  expect_equal(test_sex(mk(50)), "women"); expect_equal(test_sex(mk(75)), "men")
+  d <- mk(50); d$phase <- NULL; expect_equal(test_sex(d), "women")
+})

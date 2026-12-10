@@ -83,6 +83,19 @@ J$sT <- list(n = nrow(TB), people = length(unique(TB$person)), fam = length(uniq
   dur_rg = rg(TB$dur_s), rise_rg = rg(TV$hr_rise), still = sum(TB$hr_end_change >= 3, na.rm = TRUE), still_n = sum(is.finite(TB$hr_end_change)),
   still_pct = f(100 * mean(TB$hr_end_change >= 3, na.rm = TRUE), 0), hr0 = f(median(TB$hr_start, na.rm = TRUE), 0), hr0_rg = paste0(f(quantile(TB$hr_start, 0.25, na.rm = TRUE), 0), "–", f(quantile(TB$hr_start, 0.75, na.rm = TRUE), 0)), spread_rg = rg(TV$spread, 2))
 gv <- function(fa, va, k, d = 0) f(TV[TV$family == fa & TV$variation == va, k], d)
+# systems view for short series (TRIMP of the bout, timing, coordination, sensor check) and sensitivity without flagged bouts
+SF <- read.csv("results/studyT_sens_flag.csv")
+J$sT$trimp_rg <- rg(TV$trimp, 1); J$sT$timing_rg <- rg(TV$timing, 0); J$sT$coord_rg <- rg(TV$coord, 1); J$sT$coord_med <- md(TB$coord_pr, 1)
+J$sT$timing_med <- md(TB$timing_spread, 0); J$sT$flag_n <- SF$n_flag
+J$sT$tread <- list(hr = gv("Running", "Treadmill", "thalf_hr"), thigh = gv("Running", "Treadmill", "thalf_a"), calf = gv("Running", "Treadmill", "thalf_b"),
+                   timing = gv("Running", "Treadmill", "timing"), coord = gv("Running", "Treadmill", "coord", 1))
+J$sF <- list(n = SF$n_flag, W = f(SF$squat_soleus_W, 2), course_small = SF$course_small, course_n = SF$course_n, course_abs = f(SF$course_abs_med, 1),
+             still_pct = f(100 * SF$still / SF$still_n, 0), top_n = SF$squat_soleus_topn, top_var = lab(SF$squat_soleus_top))
+ot <- TV[order(-TV$timing), ]; otr <- TV[order(-TV$trimp), ]
+vt <- function(r) list(fam = r$family, var = lab(r$variation), timing = f(r$timing, 0), coord = f(r$coord, 1), trimp = f(r$trimp, 1))
+J$sT$tim_hi <- lapply(1:3, function(i) vt(ot[i, ]))
+J$sT$trimp_hi <- lapply(1:2, function(i) vt(otr[i, ])); J$sT$trimp_lo <- vt(otr[nrow(otr), ])
+J$sT$hurdles <- vt(TV[TV$family == "Jump" & TV$variation == "Hurdles", ]); J$sT$high_knees <- vt(TV[TV$family == "Running" & TV$variation == "High_Knees", ])
 for (fa in unique(TV$family)) { d <- TV[TV$family == fa, ]; J$sT[[fa]] <- list(
   rise_min = f(min(d$hr_rise), 0), rise_max = f(max(d$hr_rise), 0), var_min = lab(d$variation[which.min(d$hr_rise)]), var_max = lab(d$variation[which.max(d$hr_rise)]),
   a_min = f(min(d$desat_a), 0), a_max = f(max(d$desat_a), 0), avar_min = lab(d$variation[which.min(d$desat_a)]), avar_max = lab(d$variation[which.max(d$desat_a)]),
@@ -114,21 +127,20 @@ J$tabCourseWin <- c(list(c("Early window (s)", "Late window (s)", "People valid"
   lapply(seq_len(nrow(KW)), function(i) { k <- KW[i, ]; c(k$early, k$late, k$n_valid, f(k$diff_early, 1), f(k$diff_late, 1), f(k$change, 1), sprintf("%d of %d", k$n_up, k$n_valid)) }))
 # sessions: sensitivity of TRIMP and of the pulse readings
 ST <- read.csv("results/studyS_sens_trimp.csv"); SP <- read.csv("results/studyS_sens_pulses.csv")
-d12 <- vapply(split(ST, paste(ST$sex, ST$hrmax)), function(x) x$trimp[x$case == 2] - x$trimp[x$case == 1], 0)
-J$sSens <- list(trimp_rg = rg(ST$trimp[ST$case %in% 1:2], 0), d12_rg = rg(d12, 1), c1_B_rg = rg(SP$burstiness[SP$case == 1], 2), c23_B_rg = rg(SP$burstiness[SP$case %in% 2:3], 2),
+REC <- ST[ST$recorded, ]   # each athlete's own weighting (sessions.csv)
+d12 <- vapply(split(REC, REC$hrmax), function(x) x$trimp[x$case == 1] - x$trimp[x$case == 2], 0)
+swap <- vapply(1:3, function(k) { r <- ST[ST$case == k & ST$hrmax == "peak", ]; r$trimp[!r$recorded] - r$trimp[r$recorded] }, 0)
+J$sSens <- list(trimp_rg = rg(REC$trimp[REC$case %in% 1:2], 0), d12_rg = rg(d12, 1), swap_max = f(max(abs(swap)), 0), c1_B_rg = rg(SP$burstiness[SP$case == 1], 2), c23_B_rg = rg(SP$burstiness[SP$case %in% 2:3], 2),
   c1_pul_rg = rg(SP$n_pulses[SP$case == 1], 0), c2_pul_rg = rg(SP$n_pulses[SP$case == 2], 0), c3_pul_rg = rg(SP$n_pulses[SP$case == 3], 0), c1_sp_rg = rg(SP$spread[SP$case == 1], 2), c23_sp_rg = rg(SP$spread[SP$case %in% 2:3], 2))
+sens_row <- function(x, lab) { x <- x[order(x$case), ]; c(lab, x$hrmax[1], f(x$trimp[1], 0), f(x$trimp[2], 0), f(x$trimp[3], 0), paste(f(x$evenness, 2), collapse = " / ")) }
+HM <- c("peak", "peak + 5", "peak + 10")
 J$tabSensTrimp <- unname(c(list(c("Weighting", "Maximal HR", "Case 1 TRIMP", "Case 2 TRIMP", "Case 3 TRIMP", "Evenness (Cases 1 / 2 / 3)")),
-  lapply(split(ST, paste(ST$sex, ST$hr_max - ave(ST$hr_max, ST$case, FUN = min)))[order(unique(paste(ST$sex, ST$hr_max - ave(ST$hr_max, ST$case, FUN = min))))], function(x) { x <- x[order(x$case), ]
-    c(x$sex[1], x$hrmax[1], f(x$trimp[1], 0), f(x$trimp[2], 0), f(x$trimp[3], 0), paste(f(x$evenness, 2), collapse = " / ")) })))
+  lapply(HM, function(h) sens_row(REC[REC$hrmax == h, ], "athlete's sex (women, men, women)")),
+  lapply(HM, function(h) sens_row(ST[ST$sex == "men" & ST$hrmax == h, ], "men for all")),
+  lapply(HM, function(h) sens_row(ST[ST$sex == "women" & ST$hrmax == h, ], "women for all"))))
 J$tabSensPulses <- unname(c(list(c("Rise (bpm)", "Fall (bpm)", "Case 1 pulses · burstiness · spread", "Case 2 pulses · burstiness · spread", "Case 3 pulses · burstiness · spread")),
   lapply(split(SP, paste(SP$rise, SP$fall))[unique(paste(SP$rise, SP$fall))], function(x) { x <- x[order(x$case), ]
     c(x$rise[1], x$fall[1], vapply(1:3, function(i) sprintf("%d · %s · %s", x$n_pulses[i], f(x$burstiness[i], 2), f(x$spread[i], 2)), "")) })))
-# ---------------- automatic periods against the marked ones
-AP <- read.csv("results/studyS_autoperiods.csv"); AP$d <- AP$w_auto - AP$w_marked
-J$sA <- list(max_win = f(max(abs(AP$d[AP$window != "Baseline" | AP$case != 3]), na.rm = TRUE), 0), c3_base = f(AP$base_end_marked[AP$case == 3][1] - AP$base_end_auto[AP$case == 3][1], 0),
-  rec_rg = rg(abs(AP$rec_start_auto - AP$rec_start_marked)), base_rg12 = rg(abs(AP$base_end_auto - AP$base_end_marked)[AP$case != 3]))
-J$tabAuto <- c(list(c("Case", "Exercise blocks, marked / found", "Baseline end, marked / found (s)", "Recovery start, marked / found (s)", "Window", "Window start, marked / found (s)")),
-  lapply(seq_len(nrow(AP)), function(i) { a <- AP[i, ]; c(as.character(a$case), paste(a$n_ex_marked, "/", a$n_ex_auto), paste(a$base_end_marked, "/", a$base_end_auto), paste(a$rec_start_marked, "/", a$rec_start_auto), a$window, paste(a$w_marked, "/", a$w_auto)) }))
 # ---------------- worked example (Figure 1): the same 181 values in a gradual and in a shuffled order
 suppressMessages({ source("R/es_paths.R"); source("R/es_core.R"); source("R/es_signal.R"); source("R/es_teach.R") }); OO <- order_series(7); otol <- 0.2 * sd(OO$A); qB <- sampen_report(OO$B, otol); qD <- sampen_report(OO$D, otol)
 J$sO <- list(n = length(OO$B), mean = f(mean(OO$B), 0), sd = f(sd(OO$B), 0), tol = f(otol, 1), B_A = format(qB$A, big.mark = ","), B_B = format(qB$B, big.mark = ","), D_A = qD$A, D_B = qD$B,
@@ -157,4 +169,7 @@ J$tabConv <- c(list(c("Measure", paste("Case", C$case))), {
   row("Mean RR at baseline (ms)", f(C$rr_base, 0)), row("RR samples interpolated (%)", f(C$rr_corrected, 1)), row("RMSSD baseline / recovery (ms, 1 Hz RR)", paste(f(C$rmssd_base, 0), "/", f(C$rmssd_rec, 0))),
   row("SmO₂ sites", paste(C$s1_lab, "/", C$s2_lab)), row("SmO₂ baseline (%)", paste(f(C$s1_base, 0), "/", f(C$s2_base, 0))), row("SmO₂ minimum in exercise (%)", paste(f(C$s1_min, 0), "/", f(C$s2_min, 0))),
   row("SmO₂ end of recovery (%)", paste(f(C$s1_rec, 0), "/", f(C$s2_rec, 0)))) })
+# sex of the tested athletes for the TRIMP weighting, from the warm-up power fixed by the protocol (test_sex)
+suppressMessages(source("R/es_load.R")); hs <- vapply(Sys.glob("inst/extdata/project/hu2/HU2_test*.csv"), function(f) test_sex(read.csv(f)), "")
+J$sR$n_men <- sum(hs == "men"); J$sR$n_women <- sum(hs == "women")
 writeLines(toJSON(J, auto_unbox = TRUE, pretty = TRUE), "results/numbers.json"); message("results/numbers.json written")

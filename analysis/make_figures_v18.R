@@ -87,7 +87,7 @@ save_fig(p4, "Figure4_v16_course.png", 7.4, 2.7); message("Figure 4 written")
 
 # ---------------- Figures 5 and 6: three exercise sessions
 fs <- sort(Sys.glob("inst/extdata/project/sessions/S*_*.csv"))
-LAB <- c("1" = "Case 1 · resistance", "2" = "Case 2 · concurrent", "3" = "Case 3 · concurrent")
+LAB <- c("1" = "Case 1 · resistance circuit", "2" = "Case 2 · concurrent", "3" = "Case 3 · concurrent circuit")
 if (length(fs)) {
   D <- lapply(fs, function(f) read_phase_session(read.csv(f))); names(D) <- sub("^S([0-9]+)_.*", "\\1", basename(fs))
   Tr <- do.call(rbind, lapply(names(D), function(k) { d <- D[[k]]; rbind(data.frame(case = k, t = d$time_s / 60, v = d$hr_bpm, s = "HR (bpm)"), data.frame(case = k, t = d$time_s / 60, v = d$rr_ms, s = "RR (ms, 1 Hz)")) }))
@@ -100,7 +100,7 @@ if (length(fs)) {
     geom_text(data = transform(Wn, s = "HR (bpm)"), aes(x = (x0 + x1) / 2, y = Inf, label = lab), vjust = 1.2, size = 1.9, family = FF, colour = "grey25") +
     facet_grid(s ~ case, scales = "free", switch = "y") + scale_colour_manual(values = c("HR (bpm)" = RED, "RR (ms, 1 Hz)" = "#7f1d1d"), guide = "none") +
     labs(x = "Time (min)", y = NULL) + TH + theme(strip.placement = "outside", strip.text.y.left = element_text(angle = 90, hjust = 0.5))
-  save_fig(p5, "FigureS8_v18_sessions.png", 7.4, 3.6); message("Figure S8 written")
+  invisible(p5)   # HR and RR of the three sessions: no longer a supplementary figure (Figure 7B shows HR)
 }
 W <- read.csv("results/studyS_windows.csv"); W$window <- factor(sub(" \\(end\\)", "", W$window), c("Baseline", "Resistance", "Run", "Recovery")); W$case <- factor(W$case)
 W$SampEnRel <- -log(W$ContRel / 100)
@@ -114,22 +114,27 @@ p6 <- ggplot(V, aes(window, v, colour = case, group = case)) +
   geom_line(linewidth = 0.5) + geom_point(size = 1.3) + facet_wrap(~ signal + m, ncol = 4, scales = "free_y", labeller = function(l) list(paste0(l$signal, "\n", l$m))) +
   scale_colour_manual(values = CASE, labels = LAB, name = NULL) + labs(x = NULL, y = NULL) + TH +
   theme(strip.placement = "outside", strip.text.y.left = element_text(angle = 90, hjust = 0.5), axis.text.x = element_text(size = 6, angle = 35, hjust = 1))
-save_fig(p6, "FigureS9_v18_windows.png", 7.4, 4.3); message("Figure S9 (session windows) written")
+save_fig(p6, "FigureS5_v19_windows.png", 7.4, 4.3); message("Figure S5 (session windows) written")
 
 # ---------------- Figure 7: load, response and recovery of each repeated set
 RP <- read.csv("results/studyS_repetitions.csv"); CP <- read.csv("results/studyS_costpoint.csv"); CP <- CP[CP$thr == 0.2, ]
 RP$case <- factor(LAB[as.character(RP$case)], LAB); CP$case <- factor(LAB[as.character(CP$case)], LAB); RP$Repetition <- factor(pmin(RP$rep, 3), 1:3, c("1st", "2nd", "3rd"))
 pk <- CP[!is.na(CP$t_min), ]
-p7a <- ggplot(RP, aes(t_min)) + geom_vline(data = pk, aes(xintercept = t_min), colour = MAG, linewidth = 0.6) +
-  geom_line(aes(y = return_level), colour = BLUE, linetype = 3, linewidth = 0.4) + geom_point(aes(y = return_level), colour = BLUE, size = 0.8) +
-  geom_point(aes(y = cost, fill = Repetition), shape = 21, size = 2.2, colour = "white", stroke = 0.3) + facet_wrap(~case, nrow = 1, scales = "free_x") +
-  scale_fill_manual(values = c("1st" = "grey60", "2nd" = MAG, "3rd" = INK), name = "Repetition of the exercise") +
-  labs(x = NULL, y = "bpm above baseline", title = "Cardiac cost of each set (circles) and return level at the end of the rest (dotted)") + TH + theme(legend.title = element_text(size = 7))
-p7b <- ggplot(RP[RP$rep >= 2, ], aes(t_min, cost_index)) + geom_hline(yintercept = 0.2, linetype = 3, colour = "grey50") + geom_hline(yintercept = 0, colour = "grey80") +
-  geom_vline(data = pk, aes(xintercept = t_min), colour = MAG, linewidth = 0.6) + geom_col(aes(fill = cost_index >= 0.2), width = 0.9) +
-  facet_wrap(~case, nrow = 1, scales = "free_x", drop = FALSE) + scale_fill_manual(values = c(`TRUE` = MAG, `FALSE` = "grey75"), guide = "none") +
-  labs(x = "Time (min)", y = "Cost index", title = "Extra cost of a repeated exercise over its first repetition (share of a first-round set)") + TH
-save_fig(p7a / p7b + plot_layout(heights = c(1.3, 1)) + plot_annotation(tag_levels = "A"), "Figure8_v16_cost.png", 7.4, 4.6); message("Figure 8 written")
+# (A) one group per exercise, in the order of the session: did the second (and third) set of the same exercise cost more
+# than the first? Case 1 repeats each exercise in rounds; Cases 2 and 3 do two sets of each exercise.
+RP$ex <- gsub("_", "\n", sub("^stiff$", "stiff-leg_deadlift", RP$exercise))
+RP$exo <- ave(RP$t_min, RP$case, RP$exercise, FUN = min); RP$exf <- factor(paste(RP$case, RP$ex)); RP$xpos <- ave(RP$exo, RP$case, FUN = function(x) as.integer(factor(x)))
+RP$xd <- RP$xpos + (RP$rep - 1 - (ave(RP$rep, RP$case, FUN = max) - 1) / 2) * 0.22
+pkr <- merge(pk[, c("case", "t_min")], RP, by = c("case", "t_min"))
+XL <- unique(RP[, c("case", "xpos", "ex")])
+p7a <- ggplot(RP, aes(xd, cost)) + geom_line(aes(group = exf), colour = "grey65", linewidth = 0.4) +
+  geom_point(data = pkr, colour = MAG, size = 4.2, shape = 21, stroke = 0.9) +
+  geom_point(aes(fill = Repetition), shape = 21, size = 2.3, colour = "white", stroke = 0.3) + facet_wrap(~case, nrow = 1, scales = "free_x") +
+  geom_text(data = XL, aes(x = xpos, y = -2, label = ex), vjust = 1, lineheight = 0.85, size = 2.1, family = FF, colour = "grey35", inherit.aes = FALSE) +
+  scale_x_continuous(breaks = NULL) + scale_y_continuous(limits = c(-12, NA), breaks = seq(0, 80, 20)) +
+  scale_fill_manual(values = c("1st" = "grey60", "2nd" = MAG, "3rd" = INK), name = "Set of the exercise") +
+  labs(x = NULL, y = "Cardiac cost (bpm above baseline)", title = "Did a repeated exercise cost more than its first set?", subtitle = "Sets of the same exercise joined by a line, exercises in the order of the session; ring, perturbation point") + TH + theme(legend.title = element_text(size = 7))
+save_fig(p7a, "Figure8_v19_cost.png", 7.4, 3.3); message("Figure 8 written")
 
 # ---------------- Figure 7: internal load and how it was delivered (didactic)
 source("R/es_load.R")
@@ -143,7 +148,7 @@ TY <- do.call(rbind, lapply(names(toy), function(k) { x <- toy[[k]]; cnt <- tabu
   data.frame(k = k, t = x, B = burstiness(diff(x)), S = -sum(q * log(q)) / log(5)) }))
 TY$k <- factor(TY$k, names(toy)); TL <- unique(TY[, c("k", "B", "S")])
 pa <- ggplot(TY, aes(t, k)) + geom_vline(xintercept = seq(6, 24, 6), colour = "grey85", linewidth = 0.3) + geom_point(shape = 124, size = 4, colour = INK) +
-  geom_text(data = TL, aes(x = 31, y = k, label = sprintf("burstiness %+.2f · spread %.2f", B, S)), hjust = 0, size = 2.3, family = FF, colour = MAG) +
+  geom_text(data = TL, aes(x = 31, y = k, label = gsub("-", "\u2212", sprintf("burstiness %+.2f · spread %.2f", B, S), fixed = TRUE)), hjust = 0, size = 2.3, family = FF, colour = MAG) +
   scale_x_continuous(limits = c(0, 46), breaks = seq(0, 30, 6), labels = c(seq(0, 24, 6), "30 min")) + scale_y_discrete(limits = rev(levels(TY$k))) +
   labs(x = "Each tick is one load pulse; grey lines divide the session into five equal parts", y = NULL, title = "What the readings mean (invented examples)",
        subtitle = "Burstiness: −1 when every gap between pulses is the same, about 0 when the gaps vary as in random arrivals,\ntowards +1 when pulses come in clusters. Spread: 1 when each fifth of the session holds the same number of pulses.") + TH + theme(panel.grid = element_blank())
@@ -153,23 +158,28 @@ if (length(fs)) {
     data.frame(case = factor(LAB[k], LAB), t = (d$time_s - t0) / 60, hr = d$hr_bpm)[d$time_s >= t0, ] }))
   PU <- CU[CU$pulse, ]; PU$case <- factor(LAB[as.character(PU$case)], LAB); PU$t <- PU$t_min - ave(CU$t_min, CU$case, FUN = min)[CU$pulse]
   PT <- do.call(rbind, lapply(seq_len(nrow(LD)), function(i) data.frame(case = factor(LAB[as.character(LD$case[i])], LAB), x = LD$duration_min[i] * (1:4) / 5)))
-  LB2 <- setNames(sprintf("%s\nTRIMP %.0f · %.1f pulses/10 min\nburstiness %+.2f · spread %.2f\nevenness %.2f", LAB[as.character(LD$case)], LD$trimp, LD$pulses_10min, LD$burstiness, LD$spread, LD$evenness), LAB[as.character(LD$case)])
+  LB2 <- setNames(gsub(" -", " \u2212", sprintf("%s · %s\nTRIMP %.0f · %.1f pulses/10 min\nburstiness %+.2f · spread %.2f\nevenness %.2f", LAB[as.character(LD$case)], ifelse(LD$sex == "women", "woman", "man"), LD$trimp, LD$pulses_10min, LD$burstiness, LD$spread, LD$evenness), fixed = TRUE), LAB[as.character(LD$case)])
   pb <- ggplot(HRt, aes(t, hr)) + geom_vline(data = PT, aes(xintercept = x), colour = "grey80", linewidth = 0.3) + geom_line(aes(colour = case), linewidth = 0.3, na.rm = TRUE) +
     geom_point(data = PU, aes(x = t, y = Inf), shape = 25, size = 1.4, fill = INK, colour = INK, vjust = 1) +
     facet_wrap(~case, nrow = 1, scales = "free_x", labeller = as_labeller(LB2)) + scale_colour_manual(values = setNames(CASE, LAB), guide = "none") + coord_cartesian(clip = "off") +
-    labs(x = "Time after baseline (min)", y = "HR (bpm)", title = "Three exercise sessions: load pulses (triangles) and the five parts of each session") + TH + theme(panel.grid.major.x = element_blank())
+    labs(x = "Time after baseline (min)", y = "HR (bpm)", title = "Three exercise sessions: load pulses (triangles) and the five parts of each session") + TH + theme(panel.grid.major.x = element_blank(), strip.text = element_text(margin = margin(b = 9)))
 }
 # (C) evenness: share of the session's TRIMP accumulated against the share of time
 CU$case <- factor(LAB[as.character(CU$case)], LAB); CU$tt <- ave(CU$t_min, CU$case, FUN = function(x) (x - min(x)) / (max(x) - min(x))); CU$cc <- ave(CU$cum, CU$case, FUN = function(x) x / max(x))
 pc <- ggplot(CU[!CU$pulse, ], aes(100 * tt, 100 * cc, colour = case)) + geom_abline(slope = 1, intercept = 0, linetype = 3, colour = "grey55") + geom_line(linewidth = 0.7) +
-  scale_colour_manual(values = setNames(CASE, LAB), name = NULL) + coord_equal() + labs(x = "Share of the session (%)", y = "Share of the session's TRIMP (%)", title = "Evenness",
-  subtitle = "On the diagonal, TRIMP accumulates at the same rate\nthroughout; below it, a late block supplies most of the load") + TH + theme(legend.position = c(0.3, 0.85))
+  scale_colour_manual(values = setNames(CASE, LAB), name = NULL, labels = function(x) sub(" ·.*", "", x)) + coord_equal() + labs(x = "Share of the session (%)", y = "Share of the session's TRIMP (%)", title = "Evenness",
+  subtitle = "On the diagonal, TRIMP accumulates at the same rate\nthroughout; below it, a late block supplies most of the load") + TH +
+  theme(legend.position = c(0.03, 0.97), legend.justification = c(0, 1), legend.key.size = unit(0.35, "cm"), legend.background = element_rect(fill = "white", colour = NA))
+# key to panel C: what each line ends at
+pk7 <- ggplot() + annotate("text", x = 0, y = 0.62, hjust = 0, vjust = 0.5, size = 2.6, family = FF, lineheight = 1.05, colour = "grey20",
+  label = "How to read C\n\nCase 1 stays close to the diagonal. Every part of the\nsession added a similar share of its TRIMP.\n\nIn Cases 2 and 3 the curves stay low and then rise\nsteeply. The final run supplied most of the TRIMP,\nso the load came in one late block.") +
+  xlim(0, 1) + ylim(0, 1) + theme_void()
 pd <- ggplot(LD, aes(burstiness, trimp, colour = factor(LAB[as.character(case)], LAB))) + geom_vline(xintercept = c(-0.3, 0.1), linetype = 3, colour = "grey60") + geom_point(aes(size = spread)) +
   geom_text(aes(label = LAB[as.character(case)]), vjust = -1.4, size = 2.2, family = FF, show.legend = FALSE) + scale_size(range = c(2.5, 5), name = "Spread") +
   scale_colour_manual(values = setNames(CASE, LAB), guide = "none") + scale_x_continuous(limits = c(-1, 0.4), breaks = c(-1, -0.5, 0)) + scale_y_continuous(limits = c(35, 66)) +
   annotate("text", x = c(-0.97, -0.27, 0.13), y = 36, label = c("regular", "irregular", "clustered"), hjust = 0, size = 2.2, family = FF, colour = "grey40") +
   labs(x = "Burstiness of load pulses", y = "TRIMP", title = "Similar internal load, different organisation") + TH + theme(legend.position = "right", legend.title = element_text(size = 7))
-save_fig(pa / pb / (pc | pd) + plot_layout(heights = c(1, 1.05, 1.25)) + plot_annotation(tag_levels = "A"), "Figure7_v16_load.png", 7.4, 8.6); message("Figure 7 written")
+save_fig(pa / pb / (pc | pk7) + plot_layout(heights = c(1, 1.1, 1.15)) + plot_annotation(tag_levels = list(c("A", "B", "C", ""))), "Figure7_v19_load.png", 7.4, 8.2); message("Figure 7 written")
 
 # ---------------- Figures 5 and 6: exercise tasks
 TV <- read.csv("results/studyT_variations.csv"); TB <- read.csv("results/studyT_bouts.csv"); TW <- read.csv("results/studyT_concordance.csv")
@@ -206,18 +216,18 @@ p6c <- ggplot(le, aes(desat_left_vastus, desat_right_vastus)) + geom_abline(slop
 IT <- read.csv("results/studyT_course_example_traj.csv"); IP <- read.csv("results/studyT_course_example.csv"); IP <- IP[IP$valid, ]
 IM <- do.call(rbind, lapply(c("a", "b"), function(k) { m <- aggregate(IT[[k]], list(t = IT$t), function(x) c(md = median(x, na.rm = TRUE), lo = quantile(x, 0.25, na.rm = TRUE), hi = quantile(x, 0.75, na.rm = TRUE)))
   data.frame(t = m$t, md = m$x[, 1], lo = m$x[, 2], hi = m$x[, 3], site = c(a = "Vastus lateralis", b = "Gastrocnemius")[[k]]) }))
-p6d <- ggplot(IM, aes(t, md, colour = site, fill = site)) + annotate("rect", xmin = c(20, 70), xmax = c(30, 80), ymin = -Inf, ymax = Inf, fill = MAG, alpha = 0.08) +
-  geom_ribbon(aes(ymin = lo, ymax = hi), alpha = 0.15, colour = NA) + geom_line(linewidth = 0.7) + scale_colour_manual(values = c("Vastus lateralis" = MAG, "Gastrocnemius" = BLUE), name = NULL) +
+p6d <- ggplot(IM, aes(t, -md, colour = site, fill = site)) + annotate("rect", xmin = c(20, 70), xmax = c(30, 80), ymin = -Inf, ymax = Inf, fill = MAG, alpha = 0.08) +
+  geom_hline(yintercept = 0, colour = "grey75", linewidth = 0.3) + geom_ribbon(aes(ymin = -hi, ymax = -lo), alpha = 0.15, colour = NA) + geom_line(linewidth = 0.7) + scale_colour_manual(values = c("Vastus lateralis" = MAG, "Gastrocnemius" = BLUE), name = NULL) +
   scale_fill_manual(values = c("Vastus lateralis" = MAG, "Gastrocnemius" = BLUE), name = NULL) +
   annotate("text", x = c(25, 75), y = Inf, label = c("early", "late"), vjust = 1.4, size = 2.2, family = FF, colour = "grey30") +
-  labs(x = "Time from the start of the bout (s)", y = "Desaturation from the first 5 s (pp)", title = "Treadmill running: when does the difference appear?",
+  labs(x = "Time from the start of the bout (s)", y = "SmO₂ change from the first 5 s (pp)", title = "Treadmill running: when does the difference appear?",
        subtitle = sprintf("Median and IQR of %d people with valid data at all four sites.\nWithin people, vastus minus gastrocnemius rose late in %d of %d\n(median change %+.1f pp)", nrow(IP), sum(IP$change > 0), nrow(IP), median(IP$change))) + TH + theme(legend.position = "bottom")
 KC <- read.csv("results/studyT_course.csv"); KC$fam <- factor(FAM[KC$family], FAM)
 FC <- setNames(c(MAG, BLUE, "#b45309", "#15803d", "#6b21a8", "#525252"), FAM)
 p6e <- ggplot(KC, aes(diff_early, diff_late, colour = fam)) + geom_abline(slope = 1, intercept = 0, linetype = 3, colour = "grey55") + geom_hline(yintercept = 0, colour = "grey85") + geom_vline(xintercept = 0, colour = "grey85") +
   geom_point(size = 1.8) + scale_colour_manual(values = FC, name = NULL) + coord_equal(xlim = c(-40, 60), ylim = c(-40, 60)) +
-  labs(x = "Difference at 20–29 s (pp)", y = "Difference in the late window (pp)", title = "All 35 variations", subtitle = "First minus second muscle, median of the people;\non the dotted line the difference did not change") + TH + theme(legend.position = "right", legend.key.size = unit(0.3, "cm"))
+  labs(x = "Desaturation difference at 20–29 s (pp)", y = "Desaturation difference, late window (pp)", title = "All 35 variations", subtitle = "Desaturation of the first minus the second muscle,\nmedian of the people; on the dotted line it did not change") + TH + theme(legend.position = "right", legend.key.size = unit(0.3, "cm"))
 save_fig(((p6a | p6b) + plot_layout(widths = c(2, 1))) / (p6d | p6e) + plot_layout(heights = c(1, 1.05)) + plot_annotation(tag_levels = "A"), "Figure6_v18_tasks.png", 7.4, 7.6)
 message("Figure 6 written")
 # Figure S7: left and right in walking and lateral lunges (moved from Figure 6 in v18)
-save_fig(p6c + labs(title = NULL), "FigureS7_v18_lunges.png", 3.8, 3.9); message("Figure S7 (lunges) written")
+save_fig(p6c + labs(title = NULL), "FigureS4_v19_lunges.png", 3.8, 3.9); message("Figure S4 (lunges) written")

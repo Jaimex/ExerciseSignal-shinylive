@@ -22,37 +22,25 @@ No trace type specified:
 No scatter mode specifed:
   Setting the mode to markers
   Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-A line object has been specified, but lines is not in the mode
-Adding lines to the mode...
-There were 24 warnings (use warnings() to see them)
-ExerciseSignal headless test: 3124 outputs (44 ids x 71 states), errors = 0, waiting for input = 725, 76 s
+There were 12 warnings (use warnings() to see them)
+ExerciseSignal headless test: 4048 outputs (44 ids x 92 states), errors = 0, waiting for input = 654, 67 s
 
-  cmp_test_body        cx_table       ord_table       p_cmp_ses    p_cmp_ses_hr 
-             11               6              29              24              24 
-         p_dcca      p_dynamics          p_load       p_preview          p_reps 
-              6               6              24              10              24 
-          p_ses      p_signals2          p_task   p_task_course      p_task_fam 
-             24               6              30              30              30 
-    p_task_rank   preview_title         quality        readings     recovery_ui 
-             30              10               6               6               6 
-      rep_table        ses_note        ses_rows     ses_windows        t_blocks 
-             24              24              24              24              10 
-          t_cmp  t_cmp_ses_conv  t_cmp_ses_cost   t_cmp_ses_sys          t_long 
-             51              24              24              24              11 
-    t_long_note      t_task_fam       takeaways task_course_txt       task_rows 
-             11              30               6              30              30 
-         task_w      test_trimp 
-             30               6 
+  cmp_test_body        cx_table          lock_s          lock_t       ord_table 
+              2               1              19               1              24 
+     org_values       p_cmp_ses    p_cmp_ses_hr          p_dcca      p_dynamics 
+             19              19              19               1               1 
+         p_load      p_org_even      p_org_gaps     p_org_parts    p_org_pulses 
+             19              19              19              19              19 
+         p_reps           p_ses      p_signals2          p_task   p_task_course 
+             19              19               1              25              25 
+     p_task_fam     p_task_rank         quality        readings     recovery_ui 
+             25              25               1               1               1 
+      rep_table        ses_note        ses_rows     ses_windows           t_cmp 
+             19              19              19              19              72 
+ t_cmp_ses_conv  t_cmp_ses_cost   t_cmp_ses_sys          t_long     t_long_note 
+             19              19              19               2               2 
+     t_task_fam       takeaways task_course_txt       task_rows          task_w 
+             25               1              25              25              25 
+     test_trimp 
+              1 
 APP TEST PASSED

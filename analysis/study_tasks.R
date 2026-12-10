@@ -1,9 +1,12 @@
 # Study T (ExerciseSignal 1.0.0): exercise tasks. 461 bouts of six exercise families (six variations each) from
 # inst/extdata/project/tasks; readings of each bout (R/es_task.R), medians by variation, and agreement between people in how they
 # rank the variations of a family (Kendall's W). Writes results/studyT_*.csv. Run from the repository root.
-source("R/es_paths.R"); source("R/es_task.R")
+source("R/es_paths.R"); source("R/es_load.R"); source("R/es_task.R")
 fs <- task_files()
 G <- task_trim(lapply(fs, function(f) task_grid(task_read(f)))); R <- lapply(G, task_readings); T <- task_table(R)
+T <- cbind(T, task_trimp(G, T, "men"))                                   # TRIMP of each bout, HR reserve from each person's bouts
+T$flag <- is.finite(T$max_jump) & T$max_jump >= ES_TASK_RULES$jump_pp     # a site changed by >= 20 pp in one second
+cat(sprintf("%d of %d bouts with a flagged site\n", sum(T$flag), nrow(T)))
 cat(sprintf("%d bouts cut to the median length of their family\n", sum(vapply(G, function(g) !is.null(attr(g, "trimmed_from")), TRUE))))
 write.csv(T, "results/studyT_bouts.csv", row.names = FALSE)
 # main site of each family: the pair named first in the files (vastus for lower-limb families, triceps for upper-limb ones)
@@ -16,7 +19,10 @@ V <- do.call(rbind, lapply(split(T, paste(T$family, T$variation)), function(d) {
              asym_a = md(d[[paste0("asym_", site_main[[fa]])]]), asym_b = md(d[[paste0("asym_", site_second[[fa]])]]),
              absasym_a = md(abs(d[[paste0("asym_", site_main[[fa]])]])), n_right_a = sum(d[[paste0("asym_", site_main[[fa]])]] >= 0.2, na.rm = TRUE),
              n_left_a = sum(d[[paste0("asym_", site_main[[fa]])]] <= -0.2, na.rm = TRUE), n_asym_a = sum(is.finite(d[[paste0("asym_", site_main[[fa]])]])),
-             n_still = sum(d$hr_end_change >= 3, na.rm = TRUE), n_end = sum(is.finite(d$hr_end_change))) }))
+             n_still = sum(d$hr_end_change >= 3, na.rm = TRUE), n_end = sum(is.finite(d$hr_end_change)),
+             trimp = md(d$trimp), timing = md(d$timing_spread), coord = md(d$coord_pr), n_flag = sum(d$flag),
+             thalf_hr = md(d$hr_t50), thalf_a = md(rowMeans(d[, paste0("thalf_", c("left_", "right_"), site_main[[fa]])], na.rm = TRUE)),
+             thalf_b = md(rowMeans(d[, paste0("thalf_", c("left_", "right_"), site_second[[fa]])], na.rm = TRUE))) }))
 write.csv(V, "results/studyT_variations.csv", row.names = FALSE)
 W <- do.call(rbind, lapply(unique(T$family), function(fa) { d <- T[T$family == fa, ]
   do.call(rbind, lapply(c("hr_rise", paste0("desat_", site_main[[fa]]), paste0("desat_", site_second[[fa]])), function(v) { k <- task_concordance(d, v)
@@ -38,3 +44,13 @@ SW <- do.call(rbind, lapply(list(c(10, 19), c(20, 29), c(30, 39)), function(e) d
   data.frame(early = paste(e, collapse = "-"), late = paste(l, collapse = "-"), n_valid = k$n_valid, diff_early = k$med_early, diff_late = k$med_late, change = k$med_change, n_up = k$n_up) }))))
 write.csv(SW, "results/studyT_course_windows.csv", row.names = FALSE)
 print(K, digits = 2, row.names = FALSE); print(SW, digits = 3, row.names = FALSE)
+
+# Sensitivity: the main task results without the bouts in which a site changed by 20 pp or more in one second
+Tc <- T[!T$flag, ]; Gc <- G[!T$flag]
+ks <- task_concordance(Tc[Tc$family == "Squat", ], "desat_soleus")
+Kc <- do.call(rbind, lapply(split(seq_along(Gc), paste(Tc$family, Tc$variation)), function(i) { k <- task_site_course(Gc[i]); if (is.null(k)) return(NULL)
+  data.frame(change = k$med_change, early = k$med_early) }))
+SF <- data.frame(n_flag = sum(T$flag), n = nrow(T), squat_soleus_W = ks$W, squat_soleus_top = names(ks$top)[which.max(ks$top)], squat_soleus_topn = max(ks$top), squat_soleus_nr = sum(ks$top),
+                 course_n = nrow(Kc), course_small = sum(abs(Kc$change) < 10), course_abs_med = median(abs(Kc$change)),
+                 still = sum(Tc$hr_end_change >= 3, na.rm = TRUE), still_n = sum(is.finite(Tc$hr_end_change)))
+write.csv(SF, "results/studyT_sens_flag.csv", row.names = FALSE); print(SF)

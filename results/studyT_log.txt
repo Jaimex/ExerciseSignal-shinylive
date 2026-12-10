@@ -1,3 +1,4 @@
+30 of 461 bouts with a flagged site
 9 bouts cut to the median length of their family
 Tasks: 461 bouts, 34 people, 6 families, 36 variations
   family          variation  n hr_rise desat_a desat_b spread asym_a n_still
@@ -175,3 +176,7 @@ Tasks: 461 bouts, 34 people, 6 families, 36 variations
  30-39 60-69      11      -37.0     -27.2   7.81   10
  30-39 70-79      10      -28.2     -26.4   9.13    8
  30-39 80-89      10      -28.2     -26.2   9.31    9
+  n_flag   n squat_soleus_W squat_soleus_top squat_soleus_topn squat_soleus_nr
+1     30 461      0.5202822             Jump                10              13
+  course_n course_small course_abs_med still still_n
+1       35           28       6.162838   347     421

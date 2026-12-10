@@ -6,6 +6,20 @@
 # +1 clustered), how the pulses are spread over five equal parts of the session (normalised Shannon entropy, 1 = even)
 # and how evenly the TRIMP is spread over the minutes of the session (normalised Shannon entropy).
 # =============================================================================
+# Sex of the athlete, used only for the TRIMP weighting. Sessions: declared in sessions/sessions.csv of the project database.
+# Incremental tests: the protocol set the warm-up at 75 W for men and 50 W for women, so the median power of the warm-up
+# (phase column, or the first 150 s with power) identifies the weighting. Tasks: not recorded, weighting for men.
+session_sex <- function(file) {
+  f <- es_data_dir("sessions", "sessions.csv"); if (!file.exists(f)) return("men")
+  m <- utils::read.csv(f, stringsAsFactors = FALSE); s <- m$sex[match(basename(file), m$file)]
+  if (length(s) == 1 && s %in% c("men", "women")) s else "men"
+}
+test_sex <- function(df) {
+  p <- df$power_w; if (is.null(p)) return("men")
+  w <- if (!is.null(df$phase) && any(df$phase %in% c("warm-up", "warmup"))) p[df$phase %in% c("warm-up", "warmup")] else utils::head(p[is.finite(p) & p > 0], 150)
+  w <- w[is.finite(w) & w > 0]; if (!length(w)) return("men")
+  if (stats::median(w) < 62.5) "women" else "men"
+}
 ES_LOAD_RULES <- list(rise = 15, fall = 10, min_gap = 20, bin_s = 60, parts = 5)
 TRIMP_COEF <- list(men = c(a = 0.64, b = 1.92), women = c(a = 0.86, b = 1.67))
 trimp_banister <- function(hr, hr_rest, hr_max, dt = 1, sex = "men") {

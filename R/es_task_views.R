@@ -5,16 +5,18 @@ SITE_COLS <- c("#2f5d8a", "#60a5fa", "#b45309", "#f59e0b")
 # view: timing).
 plot_task_bout <- function(g, r = NULL, half = FALSE) {
   m <- attr(g, "muscles"); p1 <- plot_ly(x = g$t, y = g$hr, type = "scatter", mode = "lines", line = list(color = COL$hr, width = 1.4), name = "HR (bpm)")
-  p2 <- plot_ly(); for (k in seq_along(m)) if (task_valid(g[[m[k]]])) p2 <- add_lines(p2, x = g$t, y = g[[m[k]]], name = paste("SmO2", m[k]), line = list(color = SITE_COLS[(k - 1) %% 4 + 1], width = 1.2))
+  # SmO2 is drawn as the change from the first 5 s of the bout: 0 = start, desaturation goes down
+  s0 <- function(v) mean(v[seq_len(min(ES_TASK_RULES$start_s, length(v)))], na.rm = TRUE)
+  p2 <- plot_ly(); for (k in seq_along(m)) if (task_valid(g[[m[k]]])) p2 <- add_lines(p2, x = g$t, y = g[[m[k]]] - s0(g[[m[k]]]), name = paste("SmO2", m[k]), line = list(color = SITE_COLS[(k - 1) %% 4 + 1], width = 1.2))
   if (half && !is.null(r) && length(r$t_half)) {
     h5 <- roll_mean(g$hr, 5)
     if ("HR" %in% names(r$t_half)) { x <- r$t_half[["HR"]]; p1 <- add_trace(p1, x = x, y = h5[x + 1], type = "scatter", mode = "markers", inherit = FALSE, marker = list(symbol = "diamond", size = 11, color = COL$ink),
                                                                               name = "Half of the response", hovertemplate = "HR: half of its rise at %{x} s<extra></extra>") }
-    for (k in seq_along(m)) if (m[k] %in% names(r$t_half)) { x <- r$t_half[[m[k]]]; v5 <- roll_mean(g[[m[k]]], 5)
+    for (k in seq_along(m)) if (m[k] %in% names(r$t_half)) { x <- r$t_half[[m[k]]]; v5 <- roll_mean(g[[m[k]]], 5) - s0(g[[m[k]]])
       p2 <- add_trace(p2, x = x, y = v5[x + 1], type = "scatter", mode = "markers", marker = list(symbol = "diamond", size = 11, color = SITE_COLS[(k - 1) %% 4 + 1], line = list(color = COL$ink, width = 1)),
                       name = paste("Half desaturation,", m[k]), showlegend = FALSE, hovertemplate = paste0(m[k], ": half of its desaturation at %{x} s<extra></extra>")) } }
   subplot(p1, p2, nrows = 2, shareX = TRUE, titleY = TRUE) |>
-    layout(yaxis = list(title = "HR (bpm)"), yaxis2 = list(title = "SmO2 (%)"), xaxis = list(title = "Time from the start of the bout (s)"), hovermode = "closest",
+    layout(yaxis = list(title = "HR (bpm)"), yaxis2 = list(title = "SmO2 change (pp)", zeroline = TRUE), xaxis = list(title = "Time from the start of the bout (s)"), hovermode = "closest",
            legend = list(orientation = "h", y = -0.2), margin = list(l = 60, r = 20, t = 10, b = 40)) |> config(displaylogo = FALSE)
 }
 # Summary rows of one bout: conventional column (what happened) and systems column (how the response was organised).
@@ -67,12 +69,12 @@ plot_task_course <- function(k) {
   if (is.null(k) || !k$n_valid) return(plotly_empty() |> layout(title = list(text = "Too few bouts with valid data in both windows", font = list(size = 12))))
   tr <- k$traj; tt <- sort(unique(tr$t)); ma <- tapply(tr$a, tr$t, stats::median, na.rm = TRUE); mb <- tapply(tr$b, tr$t, stats::median, na.rm = TRUE)
   sh <- lapply(list(k$early, k$late), function(w) list(type = "rect", xref = "x", yref = "paper", x0 = w[1], x1 = w[2] + 1, y0 = 0, y1 = 1, fillcolor = "rgba(155,17,80,0.10)", line = list(width = 0)))
-  p1 <- plot_ly(x = as.numeric(names(ma)), y = as.numeric(ma), type = "scatter", mode = "lines", name = paste(k$site_a, "(median)"), line = list(color = SITE_COLS[1], width = 2)) |>
-    add_lines(x = as.numeric(names(mb)), y = as.numeric(mb), name = paste(k$site_b, "(median)"), line = list(color = SITE_COLS[3], width = 2)) |>
-    layout(shapes = sh, xaxis = list(title = "Time from the start of the bout (s)"), yaxis = list(title = "Desaturation from the first 5 s (pp)"))
+  p1 <- plot_ly(x = as.numeric(names(ma)), y = -as.numeric(ma), type = "scatter", mode = "lines", name = paste(k$site_a, "(median)"), line = list(color = SITE_COLS[1], width = 2)) |>
+    add_lines(x = as.numeric(names(mb)), y = -as.numeric(mb), name = paste(k$site_b, "(median)"), line = list(color = SITE_COLS[3], width = 2)) |>
+    layout(shapes = sh, xaxis = list(title = "Time from the start of the bout (s)"), yaxis = list(title = "SmO2 change from the first 5 s (pp)", zeroline = TRUE))
   V <- k$per[k$per$valid, ]; p2 <- plot_ly()
   for (i in seq_len(nrow(V))) p2 <- add_trace(p2, x = c("Early", "Late"), y = c(V$diff_early[i], V$diff_late[i]), type = "scatter", mode = "lines+markers", line = list(color = "rgba(107,114,128,0.5)"),
                                               marker = list(color = "rgba(107,114,128,0.8)"), name = V$person[i], showlegend = FALSE, hovertemplate = paste0(V$person[i], ": %{y:.1f} pp<extra></extra>"))
-  p2 <- layout(p2, xaxis = list(title = sprintf("Windows %d\u2013%d s and %d\u2013%d s", k$early[1], k$early[2], k$late[1], k$late[2])), yaxis = list(title = paste(k$site_a, "minus", k$site_b, "(pp)")))
+  p2 <- layout(p2, xaxis = list(title = sprintf("Windows %d\u2013%d s and %d\u2013%d s", k$early[1], k$early[2], k$late[1], k$late[2])), yaxis = list(title = paste("Desaturation,", k$site_a, "minus", k$site_b, "(pp)")))
   subplot(p1, p2, widths = c(0.65, 0.35), titleX = TRUE, titleY = TRUE, margin = 0.07) |> layout(legend = list(orientation = "h", y = -0.25), margin = list(l = 60, r = 10, t = 10, b = 50)) |> config(displaylogo = FALSE)
 }

@@ -1,0 +1,4 @@
+file,case,content,sex
+S1_resistance.csv,1,resistance circuit,women
+S2_concurrent.csv,2,concurrent session: two consecutive sets of each exercise and a run,men
+S3_concurrent.csv,3,concurrent circuit: two rounds of the exercises and a run,women

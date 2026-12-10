@@ -34,7 +34,7 @@ Which readings can be used depends on the length of the record. Sample entropy a
 | Similar continuation = exp(−SampEn) | Share of matching pairs of two points that still match at three | Easier to read than SampEn; same information |
 | DFA α1 (4–16 s; RR intervals over 4–16 beats) | Persistence of fluctuations | About 0.5 uncorrelated, 1.0 persistent, above 1.25 slow wandering. 0.75 is a beat-to-beat threshold reference and is not applied to 1 Hz data |
 | HR–SmO2 coupling (DCCA) before and after accounting for power | Whether heart and muscle still vary together | Grey: recorded signals, which share the response to power. Magenta: residuals |
-| TRIMP of the test | Internal load of the ramp | HR reserve from the seated rest to the test peak; weighting for men or women |
+| TRIMP of the test | Internal load of the ramp | HR reserve from the seated rest to the test peak; weighting by sex, identified from the warm-up power fixed by the protocol (75 W men, 50 W women) |
 
 #### Tasks (short exercise bouts)
 
@@ -57,7 +57,7 @@ Which readings can be used depends on the length of the record. Sample entropy a
 | Indicator | What it measures | How to read it |
 |---|---|---|
 | Duration, HR, RMSSD, SmO2 | What the session was like | Conventional summary |
-| TRIMP | Internal load | Session peak used as maximal HR unless one is entered; weighting for men or women |
+| TRIMP | Internal load | Session peak used as maximal HR; weighting by the athlete's sex (Case 1 and Case 3 women, Case 2 man). Both are fixed in the demonstration |
 | Load pulses per 10 min | How intermittent the session was | A pulse is a rise of at least 15 bpm (5 s mean HR) that falls back by at least 10 bpm |
 | Burstiness (−1 to 1) | Regularity of the gaps between pulses: (SD − mean) / (SD + mean) | −1 regular alternation; about 0 random; towards +1 clusters separated by long gaps |
 | Spread (0–1) | How the pulses are distributed over five equal parts of the session | 1 = the same number of pulses in every part |
