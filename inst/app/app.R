@@ -152,9 +152,11 @@ CSS <- paste0(CSS, ":root{--es-mag:#9b1150;--es-mag-soft:#fbf1f6;--es-ink:#1f293
   ".btn{border-radius:999px;}.form-select,.form-control{border-radius:10px;border-color:#ddd5e4;}",
   ".form-switch .form-check-input:checked{background-color:var(--es-mag);border-color:var(--es-mag);}.form-switch .form-check-label{font-weight:600;color:var(--es-mag);}",
   ".es-rd .sig{position:relative;}.es-rd .sig .es-i{position:absolute;top:.75rem;right:.75rem;margin:0;}.es-rd .sig:has(.es-i) .big{padding-right:1.6rem;}",
-  ".navbar{min-height:100px;padding-top:.4rem;padding-bottom:.4rem;}.navbar-brand{padding:0;margin-right:2.6rem;}.es-logo{height:82px;width:auto;display:block;}.es-start .btn{white-space:nowrap;}",
+  ".navbar{min-height:100px;padding-top:.4rem;padding-bottom:.4rem;}.navbar-brand{padding:0;margin-right:0;}.navbar-header{margin-right:3.5rem;}.es-logo{height:82px;width:auto;display:block;}.es-start .btn{white-space:nowrap;}",
   ".navbar .nav-link{font-size:1.2rem;font-weight:600;letter-spacing:.01em;padding:1.9rem 1.25rem !important;}",
   "@media (max-width:768px){.es-logo{height:52px;}.navbar .nav-link{font-size:1rem;padding:.6rem .8rem !important;}}",
+  "/* readable width on large screens: content and navbar capped and centred, so plots keep a proportion in which trends can be read */",
+  ".navbar > .container-fluid,.bslib-page-navbar > .tab-content,.bslib-page-navbar > div > .tab-content,.navbar + .container-fluid > .tab-content,.tab-content.html-fill-container{max-width:1380px;margin-left:auto !important;margin-right:auto !important;width:100%;}",
   ".es-ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;padding-top:.4rem;}.es-ctrl .form-check{white-space:nowrap;margin-bottom:0;}.es-ctrl .shiny-input-container{width:auto !important;margin-bottom:0;}",
   ".cx-table th .es-i{margin-left:.25rem;}.es-howto{background:#faf8fc;border:1px solid #efeaf3;}")
 
@@ -179,7 +181,7 @@ plot_phase <- function(df, w = NULL) {
   if (!length(P)) return(plotly_empty())
   ax <- setNames(lapply(yl, function(t) list(title = t)), c("yaxis", paste0("yaxis", seq_along(yl))[-1]))
   do.call(layout, c(list(subplot(P, nrows = length(P), shareX = TRUE, titleY = TRUE), hovermode = "x unified",
-    legend = list(orientation = "h", y = -0.12), margin = list(l = 60, r = 20, t = 10, b = 40), xaxis = list(title = "Time (min)")), ax)) |>
+    legend = list(orientation = "h", y = -0.2, yanchor = "top"), margin = list(l = 60, r = 20, t = 10, b = 40), xaxis = list(title = "Time (min)")), ax)) |>
     with_shapes(phase_shapes(df, w)) |> config(displaylogo = FALSE)
 }
 plot_repetitions <- function(R, j = NA) {
@@ -220,7 +222,7 @@ plot_phase_compare <- function(R) {
     layout(p, yaxis = list(title = yt), xaxis = list(categoryorder = "array", categoryarray = levels(R$window))) }
   sigs <- unique(R$signal)
   P <- unlist(lapply(seq_along(sigs), function(j) list(mk(sigs[j], "SampEn", paste(sigs[j], "sample entropy"), j == 1), mk(sigs[j], "DFA_a1", paste(sigs[j], "DFA α1"), FALSE))), recursive = FALSE)
-  subplot(P, nrows = length(sigs), titleY = TRUE, margin = .07) |> layout(legend = list(orientation = "h", y = -0.15), margin = list(l = 60, r = 20, t = 10, b = 40)) |> config(displaylogo = FALSE)
+  subplot(P, nrows = length(sigs), titleY = TRUE, margin = .07) |> layout(legend = list(orientation = "h", y = -0.2, yanchor = "top"), margin = list(l = 60, r = 20, t = 10, b = 40)) |> config(displaylogo = FALSE)
 }
 # Summary rows of a session: conventional reading of what was collected; systems reading only where it can be computed
 session_load <- function(df, hr_max = NA_real_, sex = "men") {

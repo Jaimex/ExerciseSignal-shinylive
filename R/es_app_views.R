@@ -53,7 +53,7 @@ plot_dynamics <- function(cx, df, a) {
   q <- subplot(p1, p2 |> layout(yaxis = list(title = "Residual SD<br>(bpm or pp)")), p3 |> layout(yaxis = list(title = "DFA \u03b11")),
           nrows = 3, shareX = TRUE, titleY = TRUE, heights = c(0.25, 0.375, 0.375), margin = 0.02) |>
     layout(xaxis = list(title = "Time (min); each point summarises the 120 s window centred on it", range = xr),
-           legend = list(orientation = "h", y = -0.12), margin = list(l = 70, r = 15, t = 10, b = 40)) |> config(displaylogo = FALSE) |> plotly_build()
+           legend = list(orientation = "h", y = -0.2, yanchor = "top"), margin = list(l = 70, r = 15, t = 10, b = 40)) |> config(displaylogo = FALSE) |> plotly_build()
   q$x$layout$shapes <- c(work_shapes(df$time_s, a$seg), list(ref(0.5), ref(1), ref(1.5)))   # set after building: subplot drops layout shapes
   q
 }

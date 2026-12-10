@@ -23,7 +23,7 @@ plot_signals <- function(df, seg, model_hr = NULL, model_smo2 = NULL) {
   if (!is.null(model_smo2)) p3 <- add_lines(p3, x = tm, y = ifelse(gap, NA, model_smo2$fitted), line = list(color = COL$ink, dash = "dot", width = 1), name = paste0("SmO2, ", L$noun, " model   "))
   has_s <- any(is.finite(df$smo2_pct))
   subplot(c(list(p1, p2), if (has_s) list(p3)), nrows = if (has_s) 3 else 2, shareX = TRUE, titleY = TRUE) |>
-    layout(hovermode = "x unified", legend = list(orientation = "h", y = -0.12),
+    layout(hovermode = "x unified", legend = list(orientation = "h", y = -0.2, yanchor = "top"),
            xaxis = list(title = "Time (min)"), yaxis = list(title = L$lab), yaxis2 = list(title = "HR (bpm)"),
            yaxis3 = list(title = "SmO2 (%)"), margin = list(l = 60, r = 20, t = 10, b = 40), paper_bgcolor = "white", plot_bgcolor = "white") |>
     with_shapes(work_shapes(df$time_s, seg)) |> config(displaylogo = FALSE)
