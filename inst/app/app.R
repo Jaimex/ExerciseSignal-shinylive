@@ -152,6 +152,9 @@ CSS <- paste0(CSS, ":root{--es-mag:#9b1150;--es-mag-soft:#fbf1f6;--es-ink:#1f293
   ".btn{border-radius:999px;}.form-select,.form-control{border-radius:10px;border-color:#ddd5e4;}",
   ".form-switch .form-check-input:checked{background-color:var(--es-mag);border-color:var(--es-mag);}.form-switch .form-check-label{font-weight:600;color:var(--es-mag);}",
   ".es-rd .sig{position:relative;}.es-rd .sig .es-i{position:absolute;top:.75rem;right:.75rem;margin:0;}.es-rd .sig:has(.es-i) .big{padding-right:1.6rem;}",
+  ".navbar{min-height:100px;padding-top:.4rem;padding-bottom:.4rem;}.navbar-brand{padding:0;margin-right:2.6rem;}.es-logo{height:82px;width:auto;display:block;}.es-start .btn{white-space:nowrap;}",
+  ".navbar .nav-link{font-size:1.2rem;font-weight:600;letter-spacing:.01em;padding:1.9rem 1.25rem !important;}",
+  "@media (max-width:768px){.es-logo{height:52px;}.navbar .nav-link{font-size:1rem;padding:.6rem .8rem !important;}}",
   ".es-ctrl{display:flex;flex-direction:column;align-items:flex-end;gap:.35rem;padding-top:.4rem;}.es-ctrl .form-check{white-space:nowrap;margin-bottom:0;}.es-ctrl .shiny-input-container{width:auto !important;margin-bottom:0;}",
   ".cx-table th .es-i{margin-left:.25rem;}.es-howto{background:#faf8fc;border:1px solid #efeaf3;}")
 
@@ -329,9 +332,13 @@ test_page <- card(fill = FALSE, card_body(
         tags$p(class = "es-note", "Grey: recorded signals, which share the response to power. Magenta: residuals.")))),
   card(fill = FALSE, card_header("Internal load of the test (TRIMP)", info_i("tests TRIMP")), uiOutput("test_trimp"))))
 ui <- page_navbar(
-  title = tags$img(src = "exercisesignal_logo.png", height = "40px"),
+  title = tags$img(src = "exercisesignal_logo.png", class = "es-logo", alt = "ExerciseSignal"),
   window_title = "ExerciseSignal", theme = THEME, fillable = FALSE, id = "view", selected = "Tests",
-  header = tags$head(tags$style(HTML(CSS)), tags$link(rel = "icon", href = "exercisesignal_logo.png")),
+  header = tags$head(tags$style(HTML(CSS)),
+    # bookmark and tab icons: the emblem of the logo (www/), also copied to the root of the browser version
+    tags$link(rel = "icon", href = "favicon.ico", sizes = "any"), tags$link(rel = "icon", type = "image/png", sizes = "32x32", href = "favicon-32.png"),
+    tags$link(rel = "icon", type = "image/png", sizes = "16x16", href = "favicon-16.png"), tags$link(rel = "apple-touch-icon", href = "apple-touch-icon.png"),
+    tags$link(rel = "manifest", href = "site.webmanifest"), tags$meta(name = "theme-color", content = "#9b1150")),
   nav_panel("Tests",
     tags$div(class = "es-start", tags$span(tags$b("New to the systems view?"), " The Tutorial walks through six worked cases, each opening the record it describes. Every indicator has an ", tags$span(class = "es-i es-i-static", "i"), " button that explains it."),
       actionButton("go_tutorial", "Open the Tutorial", class = "btn-sm btn-primary")),

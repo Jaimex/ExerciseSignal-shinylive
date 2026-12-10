@@ -31,4 +31,14 @@ if (!requireNamespace("shinylive", quietly = TRUE)) stop("Install the shinylive 
 unlink(site, recursive = TRUE)
 shinylive::export(app, site, template_params = list(title = "ExerciseSignal 1.0.0"))
 invisible(file.create(file.path(site, ".nojekyll")))
+# Bookmark and tab icons of the site: the app runs inside the Shinylive page, so the icons are copied to the root of the
+# site and linked from its index.html (browsers take the icon of a bookmark from the top-level page)
+ic <- c("favicon.ico", "favicon-16.png", "favicon-32.png", "apple-touch-icon.png", "icon-192.png", "icon-512.png", "site.webmanifest")
+invisible(file.copy(file.path("inst/app/www", ic), site, overwrite = TRUE))
+idx <- file.path(site, "index.html"); h <- readLines(idx, encoding = "UTF-8")
+links <- c('    <link rel="icon" href="favicon.ico" sizes="any">', '    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">',
+           '    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">', '    <link rel="apple-touch-icon" href="apple-touch-icon.png">',
+           '    <link rel="manifest" href="site.webmanifest">', '    <meta name="theme-color" content="#9b1150">')
+k <- grep("</head>", h, fixed = TRUE)[1]; stopifnot(!is.na(k)); h <- append(h[!grepl('rel="icon"|rel="shortcut icon"', h)], links, after = k - 1 - sum(grepl('rel="icon"|rel="shortcut icon"', h[seq_len(k)])))
+writeLines(h, idx, useBytes = TRUE)
 message("site written to ", site, "/. Preview locally with: httpuv::runStaticServer(\"", site, "\")")
