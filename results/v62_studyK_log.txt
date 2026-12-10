@@ -1,0 +1,7 @@
+               analysis     n   dfa_a1    sampen
+1   continuous_adjusted 298.5 1.276072 1.2851504
+2        continuous_raw 298.5 1.416943 0.3488683
+3      continuous_refit 298.5 1.277072 1.2825837
+4 continuous_refit_time 298.5 1.273017 1.3884470
+5       joined_adjusted 557.5 1.219237 1.1998592
+6            joined_raw 557.5 1.405246 0.1915925

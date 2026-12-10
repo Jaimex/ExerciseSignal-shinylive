@@ -1,0 +1,37 @@
+Package: ExerciseSignal
+Type: Package
+Title: Load, Response and Recovery in Exercise Tests, Tasks and Sessions
+Version: 1.0.0
+Authors@R: person("ExerciseSignal", "authors (blinded for review)", email = "exercisesignal@example.org",
+    role = c("aut", "cre"))
+Description: An interactive platform that reads heart rate, RR intervals and muscle oxygen saturation recorded
+    in incremental tests, short exercise tasks and exercise sessions. Each record is first summarised
+    conventionally (means, peaks, recovery, training impulse) and a systems layer can then be added: what the
+    response to power leaves unexplained, sample entropy at a stated tolerance, detrended fluctuation analysis,
+    heart-muscle coupling, the spread and asymmetry of local desaturation, agreement between people on the
+    hardest exercise variation, and how the load of a session was organised in time. Ships with a
+    de-identified project database of 18 incremental cycling tests, 461 task bouts and 3 exercise sessions.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Depends: R (>= 4.1)
+Imports:
+    shiny (>= 1.8.0),
+    bslib (>= 0.6.1),
+    plotly (>= 4.10.4),
+    DT (>= 0.31),
+    writexl,
+    stats,
+    tools,
+    utils
+Suggests:
+    testthat (>= 3.0.0),
+    pkgload,
+    readxl,
+    ggplot2,
+    ggrepel,
+    patchwork,
+    ragg,
+    jsonlite,
+    Matrix
+Config/testthat/edition: 3
+RoxygenNote: 7.3.1

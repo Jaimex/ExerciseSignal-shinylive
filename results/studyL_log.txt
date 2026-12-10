@@ -1,0 +1,104 @@
+   segment                                          contrast  n median_x
+1    start                     alpha1: raw -> power-adjusted 18    1.331
+2    start          alpha1: raw -> misaligned-power adjusted 18    1.331
+3    start          alpha1: raw -> within-segment misaligned 18    1.331
+4    start               alpha1: misaligned -> aligned power 18    1.350
+5    start                    alpha1: raw DFA-1 -> raw DFA-2 18    1.331
+6    start             alpha1 6-16 s: raw DFA-1 -> raw DFA-2 18    1.168
+7    start                  alpha1: raw -> smoothness priors 18    1.331
+8    start       alpha1: smoothness priors -> power-adjusted 18    1.317
+9    start       alpha1: power model -> extended power model 18    1.314
+10   start alpha1: power model -> power model with dead time 18    1.314
+11   start                 SampEn (fixed r): raw -> adjusted 18    1.222
+12   start              SampEn (relative r): raw -> adjusted 18    0.810
+13     end                     alpha1: raw -> power-adjusted 16    1.378
+14     end          alpha1: raw -> misaligned-power adjusted 16    1.378
+15     end          alpha1: raw -> within-segment misaligned 16    1.378
+16     end               alpha1: misaligned -> aligned power 16    1.358
+17     end                    alpha1: raw DFA-1 -> raw DFA-2 16    1.378
+18     end             alpha1 6-16 s: raw DFA-1 -> raw DFA-2 16    1.421
+19     end                  alpha1: raw -> smoothness priors 16    1.378
+20     end       alpha1: smoothness priors -> power-adjusted 16    1.177
+21     end       alpha1: power model -> extended power model 16    1.110
+22     end alpha1: power model -> power model with dead time 16    1.110
+23     end                 SampEn (fixed r): raw -> adjusted 16    1.242
+24     end              SampEn (relative r): raw -> adjusted 16    0.102
+25 longest                     alpha1: raw -> power-adjusted 18    1.418
+26 longest          alpha1: raw -> misaligned-power adjusted 18    1.418
+27 longest          alpha1: raw -> within-segment misaligned 18    1.418
+28 longest               alpha1: misaligned -> aligned power 18    1.407
+29 longest                    alpha1: raw DFA-1 -> raw DFA-2 18    1.418
+30 longest             alpha1 6-16 s: raw DFA-1 -> raw DFA-2 18    1.396
+31 longest                  alpha1: raw -> smoothness priors 18    1.418
+32 longest       alpha1: smoothness priors -> power-adjusted 18    1.302
+33 longest       alpha1: power model -> extended power model 18    1.305
+34 longest alpha1: power model -> power model with dead time 18    1.305
+35 longest                 SampEn (fixed r): raw -> adjusted 18    1.260
+36 longest              SampEn (relative r): raw -> adjusted 18    0.349
+37  joined      alpha1: longest continuous -> joined (naive) 18    1.305
+38  joined          alpha1: joined naive -> joined gap-aware 18    1.211
+   median_y        hl       lo       hi n_lower
+1      1.31 -0.041285 -0.07289 -0.01578      17
+2      1.35  0.014669  0.00866  0.01987       1
+3      1.33 -0.014324 -0.02821 -0.00670      15
+4      1.31 -0.058180 -0.08717 -0.03054      18
+5      1.42  0.048429 -0.07156  0.20062       8
+6      1.42  0.104687 -0.08719  0.30154       7
+7      1.32 -0.040214 -0.08323 -0.02165      18
+8      1.31  0.003450 -0.00901  0.01483       8
+9      1.31 -0.000896 -0.00567  0.00212      11
+10     1.31 -0.005027 -0.02464  0.00405       7
+11     1.22 -0.046446 -0.12808 -0.00611      13
+12     1.22  0.414381  0.32158  0.51268       0
+13     1.11 -0.189921 -0.21937 -0.16017      16
+14     1.36 -0.017726 -0.03103 -0.00408      13
+15     1.50  0.116527  0.09662  0.14443       0
+16     1.11 -0.170012 -0.20357 -0.13605      16
+17     1.06 -0.239875 -0.31154 -0.17073      16
+18     1.06 -0.267437 -0.34934 -0.18752      15
+19     1.18 -0.188736 -0.21196 -0.16745      16
+20     1.11 -0.000432 -0.02190  0.01618       7
+21     1.13  0.013513 -0.00998  0.03944       6
+22     1.11  0.005497 -0.00855  0.03093       3
+23     1.35  0.070566 -0.00592  0.14071       6
+24     1.35  1.151568  1.01011  1.28175       0
+25     1.30 -0.101873 -0.14873 -0.06103      18
+26     1.41  0.004073 -0.00699  0.01844       6
+27     1.44  0.025357 -0.01573  0.04741      10
+28     1.30 -0.106625 -0.14710 -0.07514      18
+29     1.25 -0.129946 -0.23700  0.01521      13
+30     1.25 -0.113752 -0.27516  0.08178      12
+31     1.30 -0.105945 -0.14728 -0.05954      18
+32     1.30 -0.000774 -0.01717  0.01284      10
+33     1.29  0.003763 -0.00564  0.02545       7
+34     1.31 -0.009552 -0.02512  0.00160       8
+35     1.29 -0.008929 -0.05669  0.04426      11
+36     1.29  0.700186  0.51438  0.92921       0
+37     1.21 -0.045667 -0.12241  0.00617      10
+38     1.21 -0.009627 -0.02063  0.00651      12
+
+Simulation (H = 0.7):
+     raw_a1 raw_a1_6 raw_a1_dfa2  sp_a1 sp_a1_100 sp_a1_3000 adj_a1 ext_a1
+mean 1.7490   1.8214      0.9912 1.3593     1.098     1.6693 0.7651 0.7650
+sd   0.0143   0.0161      0.0313 0.0187     0.025     0.0149 0.0313 0.0313
+     delay_a1 delay_est placebo_a1 placebo_within_a1  raw_se adj_se
+mean   0.7651         0     1.6778            1.7355 0.10779 2.1350
+sd     0.0313         0     0.0173            0.0146 0.00347 0.0285
+     raw_se_fixed adj_se_fixed
+mean        2.259       2.1350
+sd          0.117       0.0285
+
+Noiseless:
+  raw_a1 raw_a1_6 raw_a1_dfa2 sp_a1 placebo_a1 placebo_within_a1
+1   2.09     2.03         2.8  2.01       2.06              1.97
+
+ACTES medians by segment:
+  segment   n power_sd raw_a1 raw_a1_6 raw_a1_dfa2 sp_a1 sp_a1_100 sp_a1_3000
+1     end 268     88.3   1.38     1.42        1.06  1.18      1.11       1.26
+2   start 297     12.1   1.33     1.17        1.42  1.32      1.27       1.33
+  adj_a1 ext_a1 delay_a1 delay_est placebo_a1 placebo_within_a1    r2 ext_r2
+1   1.11   1.13     1.11         4       1.36              1.50 0.963  0.973
+2   1.31   1.31     1.31         4       1.35              1.33 0.963  0.973
+  delay_r2
+1    0.964
+2    0.964

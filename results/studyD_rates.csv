@@ -1,0 +1,17 @@
+"cond","statement","rate"
+"Reference","Kinetics change",2
+"Reference","Decoupling",0
+"Reference","HR not explained by load",0
+"Reference","Irregular pacing",0
+"Fatigue unfolding","Kinetics change",98
+"Fatigue unfolding","Decoupling",99
+"Fatigue unfolding","HR not explained by load",95.5
+"Fatigue unfolding","Irregular pacing",0
+"Irregular pacing","Kinetics change",5
+"Irregular pacing","Decoupling",0
+"Irregular pacing","HR not explained by load",0
+"Irregular pacing","Irregular pacing",100
+"HR drift from load","Kinetics change",9
+"HR drift from load","Decoupling",71
+"HR drift from load","HR not explained by load",97
+"HR drift from load","Irregular pacing",0

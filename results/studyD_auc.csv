@@ -1,0 +1,49 @@
+"cond","feature","view","auc"
+"Fatigue unfolding","Mean HR","Traditional",0.6919625
+"Fatigue unfolding","Peak HR","Traditional",0.6729625
+"Fatigue unfolding","Mean HR in work","Traditional",0.6377875
+"Fatigue unfolding","Mean SmO2","Traditional",0.5449375
+"Fatigue unfolding","Minimum SmO2","Traditional",0.5082625
+"Fatigue unfolding","Bout mean HR, trend","Traditional",1
+"Fatigue unfolding","End-of-recovery HR, trend","Traditional",0.96725
+"Fatigue unfolding","Bout mean SmO2, trend","Traditional",0.7555125
+"Fatigue unfolding","HR recovery tau, change","Signal",0.999
+"Fatigue unfolding","SmO2 reoxygenation tau, change","Signal",0.99765
+"Fatigue unfolding","HR-power decoupling","Signal",1
+"Fatigue unfolding","SmO2-power decoupling","Signal",0.994725
+"Fatigue unfolding","HR not explained by load (SD)","Signal",1
+"Fatigue unfolding","HR residual DFA α (10 s to N/4)","Signal",1
+"Fatigue unfolding","Within-bout power CV","Signal",0.515125
+"Fatigue unfolding","Within-bout power DFA α (6 s to bout/2)","Signal",0.542425
+"Irregular pacing","Mean HR","Traditional",0.5029
+"Irregular pacing","Peak HR","Traditional",0.5289125
+"Irregular pacing","Mean HR in work","Traditional",0.5006125
+"Irregular pacing","Mean SmO2","Traditional",0.513325
+"Irregular pacing","Minimum SmO2","Traditional",0.535475
+"Irregular pacing","Bout mean HR, trend","Traditional",0.5189625
+"Irregular pacing","End-of-recovery HR, trend","Traditional",0.52645
+"Irregular pacing","Bout mean SmO2, trend","Traditional",0.56555
+"Irregular pacing","HR recovery tau, change","Signal",0.5828125
+"Irregular pacing","SmO2 reoxygenation tau, change","Signal",0.528325
+"Irregular pacing","HR-power decoupling","Signal",0.5116
+"Irregular pacing","SmO2-power decoupling","Signal",0.558175
+"Irregular pacing","HR not explained by load (SD)","Signal",0.510325
+"Irregular pacing","HR residual DFA α (10 s to N/4)","Signal",0.50415
+"Irregular pacing","Within-bout power CV","Signal",1
+"Irregular pacing","Within-bout power DFA α (6 s to bout/2)","Signal",1
+"HR drift from load","Mean HR","Traditional",0.5029
+"HR drift from load","Peak HR","Traditional",0.5817875
+"HR drift from load","Mean HR in work","Traditional",0.5011625
+"HR drift from load","Mean SmO2","Traditional",0.502525
+"HR drift from load","Minimum SmO2","Traditional",0.5122375
+"HR drift from load","Bout mean HR, trend","Traditional",0.541525
+"HR drift from load","End-of-recovery HR, trend","Traditional",0.5280875
+"HR drift from load","Bout mean SmO2, trend","Traditional",0.537075
+"HR drift from load","HR recovery tau, change","Signal",0.538575
+"HR drift from load","SmO2 reoxygenation tau, change","Signal",0.5261125
+"HR drift from load","HR-power decoupling","Signal",0.535975
+"HR drift from load","SmO2-power decoupling","Signal",0.550475
+"HR drift from load","HR not explained by load (SD)","Signal",1
+"HR drift from load","HR residual DFA α (10 s to N/4)","Signal",1
+"HR drift from load","Within-bout power CV","Signal",0.506475
+"HR drift from load","Within-bout power DFA α (6 s to bout/2)","Signal",0.517025

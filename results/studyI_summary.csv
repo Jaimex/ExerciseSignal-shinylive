@@ -1,0 +1,17 @@
+"metric","nl","flag_pct"
+"C_JS",0,2
+"DFA_a1",0,2
+"DFA_a2",0,2
+"MF_width",0,2
+"MSE_CI",0,1
+"PE",0,1
+"SampEn",0,1
+"C_JS",1,0
+"DFA_a1",1,2
+"DFA_a2",1,0
+"MF_width",1,1
+"MSE_CI",1,1
+"PE",1,0
+"SampEn",1,3
+"any metric",0,10
+"any metric",1,7

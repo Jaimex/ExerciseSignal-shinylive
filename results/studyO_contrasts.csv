@@ -1,0 +1,8 @@
+"contrast","pct"
+"B more regular than D (SampEn)",100
+"C more regular than D (SampEn)",100
+"B larger alpha1 than C",96
+"A larger alpha1 than D",100
+"B and C separated by SampEn (|diff| > 0.2)",1
+"E lower SampEn than D",100
+"E and A matched on alpha1 (|diff| <= 0.09)",45

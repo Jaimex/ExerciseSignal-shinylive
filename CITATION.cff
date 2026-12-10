@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the article and the archived release."
+title: "ExerciseSignal: A Systems Approach to Load, Response and Recovery in Exercise Tests, Tasks and Sessions"
+version: 1.0.0
+date-released: 2026-12-09
+license: MIT
+repository-code: "[repository URL to be added]"
+doi: "[archived release DOI to be added]"
+authors:
+  - family-names: "[to be confirmed]"
+    given-names: "[to be confirmed]"
+    affiliation: "CIDESD, University of Trás-os-Montes and Alto Douro, Vila Real, Portugal"
+keywords: [exercise physiology, exercise prescription, training load, training impulse, muscle oxygen saturation, heart rate variability, sample entropy, detrended fluctuation analysis, R package, Shiny]

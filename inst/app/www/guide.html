@@ -1,0 +1,113 @@
+<h2 id="start-with-a-question">Start with a question</h2>
+<p>Open Learn for three guided recordings, or Tutorial for the interactive demonstration and this guide. ExerciseSignal 1.0 is a work in progress; updated versions are released with a change log. First predict what the recovery trace or ramp will show. Reveal the explanation, then open the analytical page. Use the switch to explore patterns after inspecting the conventional summary. For a team discussion in Portuguese, open COMEÇAR_AQUI.html from this laboratory archive.</p>
+<h2 id="exercisesignal-user-guide">ExerciseSignal user guide</h2>
+<p>ExerciseSignal reads three kinds of record. <strong>Tests</strong> are incremental tests recorded with power: the response is read against the load, then what the load does not explain. <strong>Tasks</strong> are short bouts of the variations of an exercise family (for example six kinds of squat): they show how each variation shares the load between heart and muscles and how people differ. <strong>Sessions</strong> are exercise sessions: they are read by phase, set by set and in comparable windows. In all three, the conventional summary comes first and a switch adds the systems layer.</p>
+<h3 id="part-a.-quick-start">Part A. Quick start</h3>
+<ol type="1">
+<li>In <strong>Data</strong>, choose what to read (Tests, Tasks or Sessions) and the source: the project database or a CSV file of your own.</li>
+<li>Look at the continuous record in the preview, then press <strong>Open</strong> (database) or <strong>Analyse and open</strong> (CSV).</li>
+<li>Read the conventional summary. Rows appear only for signals that were recorded.</li>
+<li>Switch on <strong>Explore the pattern behind the summary</strong> (one switch on each of the Tests, Tasks and Sessions pages). Readings appear only where they can be computed, each with a short comment.</li>
+<li>Use <strong>Compare tests</strong> or <strong>Compare sessions</strong> for two or more records at one tolerance.</li>
+</ol>
+<h3 id="part-b.-step-by-step">Part B. Step by step</h3>
+<h4 id="step-1.-prepare-the-file">Step 1. Prepare the file</h4>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Kind</th>
+<th>Required</th>
+<th>Optional</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Test</td>
+<td>time_s, power_w (W)</td>
+<td>hr_bpm, smo2_pct, srpe, rr_ms (one row per beat)</td>
+</tr>
+<tr class="even">
+<td>Task (one bout)</td>
+<td>file named Family_Person_Variation.csv with TIME (hh:mm:ss ms) and HeartRate(bpm)</td>
+<td>up to four SmO2 columns named Left … and Right …; a Stab_Mean row</td>
+</tr>
+<tr class="odd">
+<td>Session</td>
+<td>time_s and at least one of hr_bpm, rr_ms, smo2_*</td>
+<td>phase (baseline, exercise names, rest, recovery), segment_id, thb_*</td>
+</tr>
+</tbody>
+</table>
+<p>Any sampling rate is placed on a 1 s grid; gaps over 3 s stay empty. In sessions, phase names containing “baseline” are read as baseline, names starting with “rest” or “end_” as rests, the last block named “end”, “recovery” or “post” as recovery, and every other name as exercise. Without a phase column, baseline, bouts of exercise, rests and recovery are found from heart rate: the baseline ends at the onset of the first rise that peaks at least 30 bpm above the resting level, and each bout runs from the onset of a load pulse to the last second within 3 bpm of its peak. Check the periods in the plot before reading the windows. RR samples more than 20% from the running median of 11 samples are interpolated, and the share is shown.</p>
+<h4 id="step-2.-read-a-test">Step 2. Read a test</h4>
+<p>The summary has one row per domain: work, heart, muscle oxygen (if recorded) and dynamics. With the complexity layer, three boxes answer: what magnitude was reached; did the response follow the load (gain per watt, delay, drift); and what the load does not explain (residual SD, similar continuation, DFA α1). Choose the sex of the person for the TRIMP weighting; the accordion at the bottom gives the TRIMP of the test, whose peak HR can anchor the person’s sessions. Below them: the timeline with the response predicted from power (dashed), recovery after cessation, the readings along the test, the whole-stretch table and HR–SmO2 coupling before and after removing the load.</p>
+<h4 id="step-3.-read-a-task">Step 3. Read a task</h4>
+<p>Choose a family, a variation and a person. <strong>One bout</strong> gives the conventional readings: HR at the start and at the peak, its rise and the time to half the rise, and the desaturation of each muscle site. With the switch on, three readings of how the response was organised are added: the spread of peak desaturation over the sites (1 = every site reached the same peak desaturation, whenever it occurred; lower = one or two sites desaturated much more), the left–right asymmetry of each muscle pair (shown when the pair desaturates by at least 10 points on average) and the change of HR and SmO2 in the last 30 s (bouts of at least 30 s). <strong>Compare variations</strong> draws one line per person across the variations of the family, with the median. With the switch on, two cards follow. The first asks whether the hardest variation is the same for everyone. It shows the first choice (the variation with the largest value) and in how many people, and Kendall’s W for the order of all variations on the people with every variation (1 = same order for everyone, 0 = no agreement); people can agree on the first choice and disagree on the rest. The second asks whether the difference between the two muscles appears early or builds during the bout: desaturation of each muscle from the first 5 s in an early window (20–29 s) and a late window (the 10 s that end 10 s before the usual end), for people with valid data at all four sites in at least 80% of the seconds that each window should contain (seconds missing from the file count as invalid). Bouts of 60–120 s are too short for sample entropy or DFA. Files that run far beyond the other bouts of their family are cut to the family median.</p>
+<h4 id="step-4.-read-a-session">Step 4. Read a session</h4>
+<p>The summary reports the session structure, HR (baseline, exercise, peak, drop 60 s after exercise), heart-rate variability (RMSSD), SmO2 per sensor and total haemoglobin, as recorded. The systems layer reads fixed 300 s windows (end of baseline, end of the resistance part, end of a long exercise block, start of recovery). For each window: detrended SD; similar continuation at the session’s tolerance and at 0.2 SD of the window (the second removes the size of the fluctuations); DFA α1. Windows are anchored to the periods of the record, not to clock times. Read changes between windows of the same person, not absolute values.</p>
+<h4 id="step-4a.-internal-load-and-how-it-was-delivered">Step 4a. Internal load and how it was delivered</h4>
+<p>The card “Internal load of the session and how it was distributed in time” gives Banister’s training impulse (TRIMP) from the end of baseline: each second is weighted by the fraction of HR reserve used (resting HR from the end of baseline). Enter maximal HR if it is known (the peak of an exhaustive test is a good value); otherwise the highest 5 s mean of the session is used and TRIMP is relative to the session’s own range. Choose men or women for the weighting; men is the default. Load pulses are rises of the 5 s mean HR of at least 15 bpm followed by a fall of at least 10 bpm, at least 20 s apart. Read four numbers: pulses per 10 min (how intermittent), burstiness of the intervals between pulses (−1 regular alternation, about 0 random timing, towards +1 pulses clustered in bursts; not shown with fewer than four intervals), spread of pulses over five equal parts of the session (1 = whole session) and evenness of TRIMP over 1 min bins (1 = steady accumulation). Two sessions with the same TRIMP can differ in all four.</p>
+<h4 id="step-4b.-each-set-as-a-perturbation">Step 4b. Each set as a perturbation</h4>
+<p>For sessions with a repeated exercise, the card “Load, response and recovery of each set” treats every set as a perturbation. Cardiac cost: mean HR above baseline from the start of the set to 60 s after it. Return level: HR above baseline at the end of the following rest. Cost index: the extra cost of a repetition over the first repetition of the same exercise, as a share of a typical first-round set. The magenta line marks, retrospectively, the first repetition that reaches +0.20 and from which the median of the remaining repetitions stays at or above +0.20; single later sets may fall below it. Up to here everything is read from HR, a conventional internal-load measure. With the pattern layer on, the table adds the cross-sample entropy of each repeated set against the first repetition (repeatability of the recorded response: low values mean that more short patterns of the first response continue in the later one), and the summary row reports RR sample entropy in the 300 s before and after the point. The RR readings describe the local dynamics; they come from the same cardiac activity and do not independently confirm fatigue. The index assumes the same exercise was done with the same external load, which the files do not record.</p>
+<h4 id="step-5.-compare">Step 5. Compare</h4>
+<p>Two tests are shown side by side; three or more as a table. Each test is a different person, so differences are between people. Sessions are compared window by window at one tolerance for all sessions shown.</p>
+<h4 id="step-6.-export">Step 6. Export</h4>
+<p>The Tests page exports an XLSX with the conventional summary, the response to power, recovery, the whole-stretch readings, coupling and every sample.</p>
+<h3 id="part-c.-what-this-approach-can-and-cannot-say">Part C. What this approach can and cannot say</h3>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Reading</th>
+<th>What it says</th>
+<th>What it does not say</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>TRIMP and its organisation (pulses per 10 min, burstiness, spread, evenness)</td>
+<td>How much internal load the session imposed and how it was delivered in time</td>
+<td>The external load; with the session peak as maximal HR, TRIMP is relative to that session</td>
+</tr>
+<tr class="even">
+<td>Cost index and perturbation point (HR only)</td>
+<td>Whether a nominally repeated exercise cost more HR above baseline than its first repetition, and, retrospectively, from which set the median of the remaining sets stayed raised</td>
+<td>Why: load, rest, posture or fatigue; the external load per set is assumed equal</td>
+</tr>
+<tr class="odd">
+<td>Cross-sample entropy of repeated sets</td>
+<td>How often short patterns of the response to the first repetition continue in the response to a later repetition</td>
+<td>Whether the overall shape, the peak timing or the external load were the same</td>
+</tr>
+<tr class="even">
+<td>Sample entropy (SampEn, m = 2), shown with similar continuation = exp(−SampEn)</td>
+<td>Of the pairs of 2 s patterns that matched within the tolerance, the share still matching at the third second</td>
+<td>Whether the person is adapted or fatigued; at a common tolerance it also follows the size of the fluctuations</td>
+</tr>
+<tr class="odd">
+<td>DFA α1 (4–16 s or 4–16 beats)</td>
+<td>How fluctuations are correlated over that range: about 0.5 uncorrelated, 1.0 persistent, above 1.25 slow wandering</td>
+<td>1 Hz HR α1 is not the beat-to-beat α1 of threshold studies; with RR sampled at 1 Hz, 0.75 is approximate</td>
+</tr>
+<tr class="even">
+<td>Task readings (HR rise, desaturation per site, spread of peak desaturation, asymmetry, early and late difference between muscles, Kendall’s W)</td>
+<td>Where a variation puts the load, on which side, when the difference between muscles appears, and whether people agree on the hardest variation</td>
+<td>Why; the external load and the number of repetitions are not in the files</td>
+</tr>
+<tr class="odd">
+<td>HR–SmO2 coupling (tests)</td>
+<td>Whether the two signals move together before and after removing the load</td>
+<td>Why they are associated</td>
+</tr>
+</tbody>
+</table>
+<p>The comments are descriptive conventions, not validated thresholds. None of these readings has been validated against outcomes or decisions.</p>

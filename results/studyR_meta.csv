@@ -1,0 +1,2 @@
+"n_tests","n_smo2_no_sensor","n_smo2_low_amplitude","ramp_s_min","ramp_s_max","n_end_early","end_gap_s_min","end_gap_s_max","alignment"
+18,2,2,376,766,14,13,114,"per-participant offset between the gas-analyser/NIRS clock and the ergometer clock; precision not measured"

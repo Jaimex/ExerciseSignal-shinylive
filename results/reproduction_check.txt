@@ -1,0 +1,31 @@
+Reproduction check, ExerciseSignal 1.0.0 (R package) / manuscript v18.2 (10 December 2026)
+
+1. R CMD check (R 4.3.3, --no-manual) of ExerciseSignal_1.0.0.tar.gz built from the source folder: Status 1 NOTE
+   (installed size 14.9 Mb, of which 13.6 Mb is the project database in inst/extdata). Unit tests run by the check: OK.
+   Log: results/R_CMD_check_log.txt.
+
+2. Installed package, run outside the source folder: the headless interface test (every output, 71 input states,
+   with system.file() paths) gave 3124 output and state combinations and 0 errors; ExerciseSignal::run_app() served
+   the interface.
+
+3. Clean source copy: the source folder was copied to an empty folder without results/, without the cached analyses
+   (inst/extdata/cache), without archive/ and without the figures produced by the analysis scripts. With
+   LC_ALL=C.UTF-8 and an empty user cache folder, Rscript reproduce_all.R ran every step in about 7 minutes:
+   studies of the incremental tests, the sessions (with sensitivity and periods found from HR) and the tasks, unit
+   tests (pkgload::load_all), headless interface test (caches recomputed into the user cache folder), numbers
+   (analysis/extract_numbers_v80.R) and figures (analysis/make_figures_v18.R).
+   - Unit tests: PASS 304, FAIL 0.
+   - Headless interface test: 3124 output and state combinations (44 outputs x 71 states), 0 errors.
+   - results/numbers.json: 775 values, identical to those used to build the manuscript except the unit-test count
+     (303 before the package conversion, 304 after; the guide test now also checks the installed guide page).
+   - Figures 1-8 and S7-S9: pixel-identical to the files used in the manuscript.
+
+Not covered by reproduce_all.R: the interface screenshots (Figures S1-S6), captured from the running app with
+tools/capture_v18.py.
+
+4. Browser version (Shinylive bundle). Rscript tools/build_shinylive.R --bundle-only assembled shinylive_app/ (521 files,
+   13.4 MB). Copied to another folder and run in ordinary R without the package installed (the functions sourced
+   from the bundle, data and caches read from it), the headless interface test gave 3124 output and state
+   combinations and 0 errors. The WebAssembly export itself (shinylive::export) runs on GitHub Actions
+   (.github/workflows/shinylive.yaml) and was not run here, because this build environment cannot reach CRAN or
+   the webR package repository.

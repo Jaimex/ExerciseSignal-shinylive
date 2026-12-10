@@ -1,0 +1,19 @@
+          window   id    n raw_a1 raw_a1_6 raw_a1_dfa2 sp_a1 adj_a1 placebo_a1
+1 artificial_gap  9.5  564     NA       NA          NA    NA   1.19       1.18
+2           ramp  9.5  658   1.18     1.12        1.30  1.15   1.17       1.18
+3       recovery 11.5  224   1.40     1.42        1.18  1.17   1.19       1.40
+4       rr_beats  9.5 2517   1.24     1.27        1.00  1.17   1.17         NA
+5          whole  9.5 1044   1.28     1.26        1.24  1.20   1.19       1.29
+  ext_a1 delay_a1 raw_se_fixed adj_se_fixed raw_se adj_se power_sd    r2
+1   1.18       NA           NA           NA     NA     NA       NA 0.960
+2   1.17     1.17         1.02         1.13  0.182   1.13     47.3 0.961
+3   1.20     1.17         1.11         1.17  0.148   1.17      0.0 0.961
+4     NA       NA           NA           NA     NA     NA       NA 0.961
+5   1.20     1.19         1.08         1.10  0.167   1.10     69.5 0.961
+  delay_est
+1        NA
+2         0
+3         0
+4        NA
+5         0
+NDONE

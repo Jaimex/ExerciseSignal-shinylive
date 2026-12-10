@@ -1,0 +1,177 @@
+9 bouts cut to the median length of their family
+Tasks: 461 bouts, 34 people, 6 families, 36 variations
+  family          variation  n hr_rise desat_a desat_b spread asym_a n_still
+    Jump                Box 10      37      48    16.9   0.91 -0.232       6
+    Jump            Hurdles 10      60      54    48.6   0.98  0.024      10
+    Jump       JumpingJacks 10      44      38    53.7   0.98  0.015       9
+    Jump               Rope 10      57      46    56.3   0.98 -0.023       7
+    Jump             Skater 10      50      44    30.5   0.96 -0.086      10
+    Jump              Tramp 10      48      23    43.2   0.98  0.077       6
+  Lunges          Bulgarian 12      42      46     9.5   0.71  0.104       9
+  Lunges             Curtsy 12      38      48    12.6   0.81  0.118       9
+  Lunges          Isometric 12      23      53     9.0   0.71  0.041       9
+  Lunges            Jumping 12      56      62    29.9   0.92  0.056      12
+  Lunges            Lateral 12      32      27    11.8   0.78  0.215       6
+  Lunges            Walking 12      48      59    18.1   0.83  0.017      11
+  PushUp           Declined 15      29      40    35.3   0.88 -0.020      12
+  PushUp            Diamond 15      32      52    38.9   0.92  0.176      13
+  PushUp           Inclined 15      27      53    23.3   0.85  0.043      13
+  PushUp           Knuckles 15      30      47    27.3   0.96 -0.099      13
+  PushUp           Spartans 15      38      61    36.1   0.95 -0.037      11
+  PushUp         Terra-Core  8      35      60    40.4   0.84  0.010       6
+ Running         Core_Board 15      35      12    48.4   0.89 -0.174      10
+ Running         High_Knees 15      64      52    65.8   0.99 -0.122      13
+ Running      Shoulder_Wide 15      47      27    60.1   0.94  0.012      15
+ Running           Tethered 15      63      25    62.5   0.95 -0.166      15
+ Running          Treadmill 15      42      25    51.3   0.94 -0.347      10
+ Running Treadmill_Inclined 15      57      37    52.4   0.99 -0.177      13
+   Squat               Deep 14      39      41    10.4   0.78  0.138      13
+   Squat               Jump 14      53      46    48.8   0.97  0.060      12
+   Squat             Pistol 14      49      41    14.8   0.81 -0.059      12
+   Squat         Terra-Core 14      30      44    18.1   0.89  0.068      13
+   Squat             Uneven 14      34      45     6.0   0.68  0.043       9
+   Squat               Wall 14      37      50    10.7   0.84 -0.104       9
+  Throws     Backward_Throw 12      30      13    27.3   0.94  0.120      10
+  Throws        Chest_Throw 12      29      36    17.3   0.90  0.010       9
+  Throws     One_Hand_Throw 12      42      29    32.8   0.93  1.063      11
+  Throws     Overhead_Throw 12      21      27    40.7   0.96  0.049      11
+  Throws       Supine_Throw 12      10      42     2.3   0.75  0.174       5
+  Throws           Wallball 12      49      51    53.3   0.97  0.211      10
+ n_end
+    10
+    10
+    10
+    10
+    10
+    10
+    12
+    12
+    12
+    12
+    12
+    12
+    13
+    13
+    14
+    14
+    11
+     7
+    15
+    15
+    15
+    15
+    15
+    15
+    14
+    14
+    14
+    14
+    14
+    14
+    12
+    12
+    12
+    12
+    12
+    12
+  family       measure    W n_people        top top_n n_rank
+    Jump       hr_rise 0.28       10    Hurdles     7     10
+    Jump  desat_vastus 0.47       10    Hurdles     6     10
+    Jump  desat_gastro 0.71       10    Hurdles     4     10
+  Lunges       hr_rise 0.55       12    Jumping     9     12
+  Lunges  desat_vastus 0.50       12    Jumping     6     12
+  Lunges  desat_gastro 0.36       12    Jumping     7     12
+  PushUp       hr_rise 0.11        8   Spartans     8     15
+  PushUp desat_triceps 0.26        7    Diamond     6     15
+  PushUp    desat_delt 0.27        7   Declined     7     15
+ Running       hr_rise 0.41       15 High_Knees     7     15
+ Running  desat_vastus 0.58       15 High_Knees    13     15
+ Running  desat_gastro 0.41       14 High_Knees     8     15
+   Squat       hr_rise 0.43       14       Jump     9     14
+   Squat  desat_vastus 0.20       14       Wall     7     14
+   Squat  desat_soleus 0.49       14       Jump    14     14
+  Throws       hr_rise 0.49       12   Wallball     8     12
+  Throws desat_triceps 0.44       12   Wallball     7     12
+  Throws    desat_delt 0.67       12   Wallball     9     12
+  family          variation  site_a site_b  late  n n_valid diff_early
+    Jump                Box  Vastus Gastro 70-79 10      10      20.94
+    Jump            Hurdles  Vastus Gastro 70-79 10       9      -3.77
+    Jump       JumpingJacks  Vastus Gastro 70-79 10       8     -18.90
+    Jump               Rope  Vastus Gastro 70-79 10       6     -21.33
+    Jump             Skater  Vastus Gastro 70-79 10       9      22.62
+    Jump              Tramp  Vastus Gastro 70-79 10      10     -13.35
+  Lunges          Bulgarian  Vastus Gastro 70-79 12      10      37.11
+  Lunges             Curtsy  Vastus Gastro 70-79 12      10      41.54
+  Lunges          Isometric  Vastus Gastro 70-79 12       9      42.79
+  Lunges            Jumping  Vastus Gastro 60-69 12       8      49.40
+  Lunges            Lateral  Vastus Gastro 70-79 12      11      16.54
+  Lunges            Walking  Vastus Gastro 70-79 12      11      51.58
+  PushUp           Declined Triceps   Delt 40-49 15       8       1.45
+  PushUp            Diamond Triceps   Delt 40-49 15       4       6.86
+  PushUp           Inclined Triceps   Delt 40-49 15      10      32.71
+  PushUp           Knuckles Triceps   Delt 40-49 15       7       3.36
+  PushUp         Terra-Core Triceps   Delt 40-49  8       5      23.16
+ Running         Core_Board  Vastus Gastro 70-79 15      13     -31.50
+ Running         High_Knees  Vastus Gastro 70-79 15      11     -25.00
+ Running      Shoulder_Wide  Vastus Gastro 70-79 15       9     -33.05
+ Running           Tethered  Vastus Gastro 70-79 15       9     -35.53
+ Running          Treadmill  Vastus Gastro 70-79 15      10     -26.45
+ Running Treadmill_Inclined  Vastus Gastro 70-79 15      11     -21.12
+   Squat               Deep  Vastus Soleus 70-79 14      10      29.29
+   Squat               Jump  Vastus Soleus 70-79 14       5      13.81
+   Squat             Pistol  Vastus Soleus 70-79 14       9      19.26
+   Squat         Terra-Core  Vastus Soleus 70-79 14      11      14.07
+   Squat             Uneven  Vastus Soleus 70-79 14      11      27.77
+   Squat               Wall  Vastus Soleus 70-79 14       8      33.01
+  Throws     Backward_Throw Triceps   Delt 40-49 12      12      -2.86
+  Throws        Chest_Throw Triceps   Delt 40-49 12      12      13.11
+  Throws     One_Hand_Throw Triceps   Delt 40-49 12      12      -0.51
+  Throws     Overhead_Throw Triceps   Delt 40-49 12      11     -18.91
+  Throws       Supine_Throw Triceps   Delt 40-49 12      12      24.39
+  Throws           Wallball Triceps   Delt 40-49 12      12      -9.14
+ diff_late change n_up
+      28.7   5.53    6
+       1.5   3.44    5
+      -6.6  11.01    8
+      -4.9  16.88    6
+      17.7  -9.73    2
+      -9.5   4.70    7
+      30.0  -5.71    3
+      43.9  -1.17    5
+      33.7  -1.61    2
+      35.4 -17.74    0
+      17.0  -5.11    4
+      44.7 -14.89    2
+       6.4   6.14    6
+       3.8  -2.17    1
+      39.6   5.07    8
+      11.8  12.45    7
+      37.1   8.81    4
+     -20.2   6.84   10
+      -9.7  11.38    9
+     -27.4   9.27    8
+     -17.0   4.03    8
+     -26.4   9.37    8
+     -10.7   9.54    9
+      33.3  -0.49    4
+       3.5 -17.03    1
+      23.5  -2.23    4
+      28.8  10.12   10
+      38.2   7.40    6
+      52.6   0.80    4
+      -7.1  -4.56    3
+      11.2  -4.38    4
+       4.2  -0.27    4
+     -13.2   6.24    9
+      24.1   6.52   11
+       3.1  12.01    9
+ early  late n_valid diff_early diff_late change n_up
+ 10-19 60-69      11      -12.7     -27.2 -12.43    3
+ 10-19 70-79      10      -13.5     -26.4 -11.72    4
+ 10-19 80-89      10      -13.5     -26.2 -11.56    4
+ 20-29 60-69      11      -29.6     -27.2   9.14    8
+ 20-29 70-79      10      -26.5     -26.4   9.37    8
+ 20-29 80-89      10      -26.5     -26.2  11.09    8
+ 30-39 60-69      11      -37.0     -27.2   7.81   10
+ 30-39 70-79      10      -28.2     -26.4   9.13    8
+ 30-39 80-89      10      -28.2     -26.2   9.31    9

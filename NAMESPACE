@@ -1,0 +1,11 @@
+# The platform's functions are all exported so that the analysis scripts and the interface use the same code.
+exportPattern("^[^\\.]")
+importFrom(plotly, add_lines, add_trace, config, layout, plot_ly, plotly_build, plotly_empty, subplot)
+importFrom(DT, datatable)
+importFrom(stats, acf, approx, ar, arima.sim, ave, ccf, coef, confint, cor, dist, embed, fft, fitted, lm, lm.fit, mad,
+           median, nls, optim, optimHess, predict, qf, qnorm, quantile, residuals, rnorm, runif, runmed, sd, setNames,
+           smooth.spline, vcov)
+importFrom(utils, modifyList, tail, read.csv, write.csv)
+importFrom(shiny, tags)
+importFrom(bslib, bs_theme)
+importFrom(writexl, write_xlsx)

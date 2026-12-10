@@ -1,0 +1,58 @@
+No trace type specified:
+  Based on info supplied, a 'scatter' trace seems appropriate.
+  Read more about this trace type -> https://plotly.com/r/reference/#scatter
+No scatter mode specifed:
+  Setting the mode to markers
+  Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
+No trace type specified:
+  Based on info supplied, a 'scatter' trace seems appropriate.
+  Read more about this trace type -> https://plotly.com/r/reference/#scatter
+No scatter mode specifed:
+  Setting the mode to markers
+  Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
+No trace type specified:
+  Based on info supplied, a 'scatter' trace seems appropriate.
+  Read more about this trace type -> https://plotly.com/r/reference/#scatter
+No scatter mode specifed:
+  Setting the mode to markers
+  Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
+No trace type specified:
+  Based on info supplied, a 'scatter' trace seems appropriate.
+  Read more about this trace type -> https://plotly.com/r/reference/#scatter
+No scatter mode specifed:
+  Setting the mode to markers
+  Read more about this attribute -> https://plotly.com/r/reference/#scatter-mode
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+A line object has been specified, but lines is not in the mode
+Adding lines to the mode...
+There were 24 warnings (use warnings() to see them)
+ExerciseSignal headless test: 3124 outputs (44 ids x 71 states), errors = 0, waiting for input = 725, 76 s
+
+  cmp_test_body        cx_table       ord_table       p_cmp_ses    p_cmp_ses_hr 
+             11               6              29              24              24 
+         p_dcca      p_dynamics          p_load       p_preview          p_reps 
+              6               6              24              10              24 
+          p_ses      p_signals2          p_task   p_task_course      p_task_fam 
+             24               6              30              30              30 
+    p_task_rank   preview_title         quality        readings     recovery_ui 
+             30              10               6               6               6 
+      rep_table        ses_note        ses_rows     ses_windows        t_blocks 
+             24              24              24              24              10 
+          t_cmp  t_cmp_ses_conv  t_cmp_ses_cost   t_cmp_ses_sys          t_long 
+             51              24              24              24              11 
+    t_long_note      t_task_fam       takeaways task_course_txt       task_rows 
+             11              30               6              30              30 
+         task_w      test_trimp 
+             30               6 
+APP TEST PASSED
